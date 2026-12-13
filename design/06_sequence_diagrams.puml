@@ -1,0 +1,92 @@
+@startuml SD-01a_create_project
+' Owner: Part E (An) merges this file. Part A sequences below.
+title SD-01a  UC-01 Create Project
+actor Researcher
+participant "app.py (UI)" as UI
+participant NotebookService as S
+participant NodeStorageRepository as R
+participant LoadReport as LR
+participant ExperimentGraph as G
+database "project folder" as FS
+
+Researcher -> UI : New Project (name, folder)
+UI -> S : create_project(parent_dir, name)
+S -> R : create_project(parent_dir, name)
+alt folder already exists
+  R --> S : ProjectAlreadyExistsError
+  S --> UI : ProjectAlreadyExistsError
+  UI --> Researcher : show error (nothing changed)
+else ok
+  R -> FS : create name/, nodes/, project.yaml
+  R --> S : repository
+  S -> LR ** : new LoadReport()
+  S -> G : from_nodes(name, [], report)
+  G --> S : empty graph
+  S -> S : replace current repository and graph
+  S --> UI : report
+  UI --> Researcher : show project name and empty graph
+end
+@enduml
+
+@startuml SD-01b_open_project
+title SD-01b  UC-01 Open or Switch Project
+actor Researcher
+participant "app.py (UI)" as UI
+participant NotebookService as S
+participant NodeStorageRepository as R
+participant LoadReport as LR
+participant ExperimentGraph as G
+database "project folder" as FS
+
+Researcher -> UI : Open Project (folder)
+UI -> S : open_project(project_dir)
+S -> R : open_project(project_dir)
+alt no project.yaml
+  R --> S : ProjectNotFoundError
+  S --> UI : ProjectNotFoundError
+  UI --> Researcher : show error (old project stays open)
+else ok
+  R --> S : repository
+  S -> LR ** : new LoadReport()
+  S -> R : load_all(report)
+  loop each file in nodes/
+    R -> FS : read file
+    R -> R : _parse_file(path)
+    alt broken file, unknown schema_version, or duplicate id
+      R -> LR : add to skipped_files (file, reason)
+    else ok
+      R -> LR : add to loaded (node_id)
+    end
+  end
+  R --> S : nodes
+  S -> G : from_nodes(name, nodes, report)
+  G -> G : connect parent_ids, rebuild child_ids
+  G -> LR : add to removed_links (child, missing parent)
+  G -> G : _check_no_cycle()
+  alt loop found
+    G --> S : CycleDetectedError
+    S --> UI : CycleDetectedError
+    UI --> Researcher : show error (old project stays open)
+  else no loop
+    G -> LR : set roots
+    G --> S : graph
+    S -> S : replace current repository and graph
+    S --> UI : report
+    UI --> Researcher : draw Mermaid graph and show load report
+  end
+end
+@enduml
+
+@startuml SD-01c_save_node
+title SD-01c  Save a node (used by every use case that changes a node)
+participant NotebookService as S
+participant NodeStorageRepository as R
+database "nodes/<id>.md" as F
+
+S -> R : save_node(node)
+R -> R : _render_file(node)
+note right : fixed key order,\nschema_version: 1
+R -> F : write <id>.md.tmp
+R -> F : os.replace(<id>.md.tmp, <id>.md)
+note right : safe write: the old file is\nreplaced in one step
+@enduml

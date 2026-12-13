@@ -1,0 +1,99 @@
+@startuml 04_class_diagram
+' Owner: Part B (Hoang) merges this file.
+' The Part A classes are complete. Other parts add their methods where marked.
+' These names are the contract for src/domain (see AGENTS.md section 4).
+hide empty members
+skinparam classAttributeIconSize 0
+
+enum NodeStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+class ExperimentNode {
+  +node_id: str
+  +title: str
+  +status: NodeStatus
+  +created_at: datetime
+  +executed_at: datetime | None
+  +author: str
+  +code_file: str
+  +equation: str
+  +expected_outcome: str
+  +parent_ids: list[str]
+  +child_ids: list[str] {calculated, not saved}
+  +parameters: dict[str, Any]
+  +results: dict[str, float]
+  +notes: str
+  ' -- Part B adds methods here (e.g. branch_child) --
+}
+
+class ExperimentGraph {
+  +project_name: str
+  -nodes: dict[str, ExperimentNode]
+  +{static} from_nodes(project_name: str, nodes: list[ExperimentNode], report: LoadReport) -> ExperimentGraph
+  +get(node_id: str) -> ExperimentNode
+  +all_nodes() -> list[ExperimentNode]
+  +roots() -> list[ExperimentNode]
+  +add_edge(parent_id: str, child_id: str) -> None
+  -_would_create_cycle(parent_id: str, child_id: str) -> bool
+  -_check_no_cycle() -> None
+  ' -- Part C adds merge methods here --
+}
+
+class NodeStorageRepository {
+  +project_dir: Path
+  +{static} create_project(parent_dir: Path, name: str) -> NodeStorageRepository
+  +{static} open_project(project_dir: Path) -> NodeStorageRepository
+  +project_name() -> str
+  +save_node(node: ExperimentNode) -> None
+  +load_all(report: LoadReport) -> list[ExperimentNode]
+  -_parse_file(path: Path) -> ExperimentNode
+  -_render_file(node: ExperimentNode) -> str
+  -_safe_write(path: Path, text: str) -> None
+}
+
+class LoadReport {
+  +loaded: list[str]
+  +skipped_files: list[tuple[str, str]]
+  +removed_links: list[tuple[str, str]]
+  +roots: list[str]
+  +is_clean() -> bool
+}
+
+class NotebookService {
+  -repository: NodeStorageRepository | None
+  -graph: ExperimentGraph | None
+  +create_project(parent_dir: Path, name: str) -> LoadReport
+  +open_project(project_dir: Path) -> LoadReport
+  +current_graph() -> ExperimentGraph
+  ' -- Parts B, C, D, E add their operations here --
+}
+
+class GraphSearchEngine {
+  ' -- Part D --
+}
+
+class CycleDetectedError <<exception>>
+class NodeNotFoundError <<exception>>
+class ProjectNotFoundError <<exception>>
+class ProjectAlreadyExistsError <<exception>>
+class InvalidNodeFileError <<exception>>
+
+NotebookService --> "0..1" NodeStorageRepository
+NotebookService --> "0..1" ExperimentGraph
+NotebookService ..> LoadReport : creates
+ExperimentGraph "1" *-- "0..*" ExperimentNode
+ExperimentNode --> NodeStatus
+NodeStorageRepository ..> ExperimentNode : reads / writes .md
+NodeStorageRepository ..> LoadReport : fills
+NodeStorageRepository ..> InvalidNodeFileError : raised inside, caught, reported
+NodeStorageRepository ..> ProjectNotFoundError : raises
+NodeStorageRepository ..> ProjectAlreadyExistsError : raises
+ExperimentGraph ..> LoadReport : fills
+ExperimentGraph ..> CycleDetectedError : raises
+ExperimentGraph ..> NodeNotFoundError : raises
+GraphSearchEngine ..> ExperimentGraph
+@enduml

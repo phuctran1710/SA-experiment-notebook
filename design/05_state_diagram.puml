@@ -1,0 +1,5 @@
+@startuml 05_state_diagram
+' Owner: Part D (Trang). To do.
+' Agreed so far: PLANNED, IN_PROGRESS, COMPLETED, ABANDONED.
+' COMPLETED and ABANDONED are final (AS-2).
+@enduml
