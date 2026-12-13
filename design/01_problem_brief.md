@@ -17,7 +17,7 @@ Draft by Part A (Phuc). The team lead (Duy) finalizes it.
 | F2 | There can be many projects. Each project is one tree map. | UC-01 Manage Projects. One project = one folder = one graph. |
 | F3 | An experiment stores: title, which parameters change, which equation it uses, expected outcome, result. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. |
 | F4 | Two earlier experiments can be mixed into a next-layer experiment. | A node can have several parents, so the graph is a DAG, not a tree. |
-| F5 | The user must see the lineage to decide the next direction. | UC-05 Explore Lineage, plus parameter diff and best path. |
+| F5 | The user must see the lineage to decide the next direction. | UC-05 Explore Lineage (parameter diff and best path are optional extras). |
 
 ## 3. Scope
 **In scope:** create/open/switch projects, record and branch experiments, merge experiments,

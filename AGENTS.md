@@ -74,6 +74,6 @@ src/ui/app.py  ->  NotebookService  ->  domain classes  ->  NodeStorageRepositor
 - Write every AI session in `docs/AI_LOG.md`.
 
 ## 9. Git
-- One branch per part: `part-a` to `part-e`. Merge into `main` with a Pull Request reviewed by the team lead.
-- Only the team lead creates tags: `m2-design-freeze`, `m3-domain-verified`, `m4-final-submission`.
+- One branch per part: `part-a` to `part-e`. Merge into `main` only through a Pull Request.
+- Only the team lead (Duy) or Part A (Phuc) creates tags: `m2-design-freeze`, `m3-domain-verified`, `m4-final-submission`.
 - Commit message format: `<area>: <what>`, for example `design: add UC-01`.
