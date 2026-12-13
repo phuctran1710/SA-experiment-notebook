@@ -39,3 +39,31 @@ python src/ui/app.py
 | `m2-design-freeze` | All UML and the test plan are done and locked |
 | `m3-domain-verified` | Domain code and tests pass |
 | `m4-final-submission` | UI, demo, reflection |
+
+## Roadmap
+PHASE 1: REQUIREMENTS (Dec 14)          → Milestone M1 (commit)
+  Everyone writes their assigned use cases + CRC cards
+  Anh merges CRC cards; Duy merges use cases + problem brief → commit M1
+        │
+        ▼
+PHASE 2: UML DESIGN (Dec 16)            → Milestone M2 (tag m2-design-freeze)
+  Everyone sends: methods → Hoang, sequences → An, test cases → Trang
+  Hoang: class diagram | Trang: state diagram + test plan | An: sequence diagrams
+  Duy runs OpenCode Plan mode to review → fixes discrepancies → tags M2 (design freeze)
+        │
+        ▼
+PHASE 3: DOMAIN CODE + TESTS (Dec 18)   → Milestone M3 (tag m3-domain-verified)
+  Phuc runs OpenCode Build to generate code + tests
+  Everyone reviews their own code + mutation-checks their own guards
+  100% pytest pass → Duy tags M3
+        │
+        ▼
+PHASE 4: UI + DEMO (Dec 20)             → Milestone M4 (tag m4-final-submission)
+  An: UI layout + demo script | Phuc runs OpenCode to generate app.py
+  Everyone tests their own panel + writes 1 reflection paragraph
+  Demo rehearsal → Duy compiles 2-page reflection → tags M4
+        │
+        ▼
+Dec 21–22: Backup / Contingency days
+
+Details: docs/TEAM_ROADMAP.md
