@@ -23,3 +23,4 @@ This log shows we understand what the AI did. It is also the raw material for th
 - How I checked it: read every file; checked that class, method and exception names are the
   same in the class diagram, sequence diagrams, CRC cards and test plan. See docs/PART_A_EXPLAINED.md.
 - Design change needed: no (before M2).
+- Human check: previewed all .puml files in VS Code, no syntax errors.
