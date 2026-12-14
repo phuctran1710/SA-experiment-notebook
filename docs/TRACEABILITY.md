@@ -14,5 +14,5 @@ comes from the stakeholder. Each member fills the rows for their part.
 | R7 | Mix two experiments into one | F4 | UC-03 | | TC-C.. | C |
 | R8 | COMPLETED needs at least one metric | Handout guard 1 | UC-04 | | TC-D.. | D |
 | R9 | Parameters locked after COMPLETED | Handout guard 2 | UC-02 | `branch_child` | TC-B.. | B |
-| R10 | See where an experiment came from; decide the direction | F5 | UC-05 | | TC-E.. | E |
+| R10 | See where an experiment came from; decide the direction | F5 | UC-05 | `NotebookService.get_lineage`, `ExperimentGraph.ancestors`, `descendants`, `Lineage` | TC-E.. | E |
 | R11 | Search by status, parameter, metric, keyword | Handout, AS-8 | UC-06 | `GraphSearchEngine` | TC-D.. | D |

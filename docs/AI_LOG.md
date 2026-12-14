@@ -24,3 +24,15 @@ This log shows we understand what the AI did. It is also the raw material for th
   same in the class diagram, sequence diagrams, CRC cards and test plan. See docs/PART_A_EXPLAINED.md.
 - Design change needed: no (before M2).
 - Human check: previewed all .puml files in VS Code, no syntax errors.
+
+### 2026-12-14 - An - Claude Code (Claude Opus 5.5) - Chat
+- Goal: M1 for Part E: UC-05 Explore Lineage, CRC cards for the lineage methods, traceability row R10. No code.
+- Prompt (short): "Finish all my tasks for the current phase, then show me before uploading."
+- Files changed: design/02_use_cases.md (UC-05), design/03_crc_cards.md (Part E cards),
+  docs/TRACEABILITY.md (R10), docs/AI_LOG.md.
+- How I checked it: followed the UC-01 template; used only existing names (`NodeNotFoundError`,
+  `parent_ids`, `child_ids`, `ExperimentGraph`, `NotebookService`); checked the flows against the
+  sample project (E004 has two parents and a shared ancestor E001; E005 is a second root).
+- Problems found and fixed: none yet. New names (`get_lineage`, `ancestors`, `descendants`, `Lineage`)
+  are proposals and must be confirmed by Hoang before M2.
+- Design change needed: no (before M2).

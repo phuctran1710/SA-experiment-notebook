@@ -50,4 +50,38 @@ expected_outcome, parent_ids, parameters, results, notes`
 
 `child_ids` is calculated, never saved.
 
-## Part B, C, D, E cards - to do
+## Part B, C, D cards - to do
+
+## Part E cards (UC-05 Explore Lineage)
+
+### Lineage (IH) - new, proposed to Hoang
+| Responsibilities | Collaborators |
+|---|---|
+| Know which node was picked (`node_id`) | ExperimentGraph |
+| Know its ancestors, nearest first, each once (`ancestor_ids`) | NotebookService |
+| Know its descendants, nearest first, each once (`descendant_ids`) | |
+| Hold ids only, never change a node | |
+
+### ExperimentGraph - lineage part (Part C merges it into the full card)
+| Responsibilities | Collaborators |
+|---|---|
+| Find all ancestors of a node by following `parent_ids` up to the roots (UC-05) | ExperimentNode |
+| Find all descendants of a node by following `child_ids` down (UC-05) | NodeNotFoundError |
+| List a shared ancestor or descendant only once (merged nodes, A3) | |
+| Raise `NodeNotFoundError` for an id that is not in the graph | |
+
+### NotebookService - lineage part
+| Responsibilities | Collaborators |
+|---|---|
+| Give the UI the lineage of one node of the open project (UC-05) | ExperimentGraph |
+| Build a `Lineage` from the graph's ancestors and descendants | Lineage |
+| Change nothing and save nothing (read-only) | |
+| Let `NodeNotFoundError` pass to the UI unchanged | |
+
+Methods proposed to Hoang for `04_class_diagram.puml`:
+```
+ExperimentGraph.ancestors(node_id: str) -> list[ExperimentNode]
+ExperimentGraph.descendants(node_id: str) -> list[ExperimentNode]
+NotebookService.get_lineage(node_id: str) -> Lineage
+Lineage { +node_id: str  +ancestor_ids: list[str]  +descendant_ids: list[str] }
+```
