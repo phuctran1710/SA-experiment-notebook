@@ -1,75 +1,52 @@
 # Team Roadmap - Project B
 
-## 1. Milestones
-| Milestone | Deadline | Git checkpoint |
-|---|---|---|
-| M1 Requirements | Mon 14/12 | commit `M1: Problem brief, Use Cases, CRC` |
-| M2 Design freeze | Wed 16/12 | tag `m2-design-freeze` |
-| M3 Domain code and tests | Fri 18/12 | tag `m3-domain-verified` |
-| M4 UI and demo prep | Sun 20/12 | tag `m4-final-submission` |
-| Buffer | Mon 21/12 | fix only, no new features |
-| **Demo** | **Tue 22/12** | |
+## 1. The idea
+Each person owns one part from start to end: design, code, tests and one UI panel.
+You work in your own files, so there are no Git conflicts and nobody waits for another person.
 
-A milestone starts only after the previous one is done.
-The teacher checks this in Git: **no code before the tag `m2-design-freeze`.**
+- Parts talk to each other only through `NotebookService` (Part A). Its methods are fixed in `design/04_class_diagram.puml`.
+- Only three things are shared: the node file format (`docs/FILE_FORMAT.md`), the class names in 04, and the status rules. Do not change them alone. Ask on Line.
+- The teacher checks in Git: **no code before the tag `m2-design-freeze`.**
 
-| Who | Part | Main job |
-|---|---|---|
-| Duy | Lead | Problem brief, merge use cases, Plan-mode audit, tags, reflection |
-| Phuc | A | Projects + saving/loading, AGENTS.md, Git repo, runs OpenCode Build |
-| Hoang | B | Record & branch, class diagram, shared names list |
-| Anh | C | Merge experiments, CRC cards file |
-| Trang | D | Run & results, search, state diagram, test plan |
-| An | E | Lineage, sequence diagrams, app layout, demo script, sample data |
+## 2. Who owns what
+| Part | Who | Design file | Code and tests | UI panel |
+|---|---|---|---|---|
+| A | Phuc | `design/parts/part_a.md` | `src/domain/service.py`, `repository.py`, `tests/test_part_a.py` | `src/ui/panel_a.py` (projects) |
+| B | Hoang | `design/parts/part_b.md` | `src/domain/experiments.py`, `tests/test_part_b.py` | `src/ui/panel_b.py` (form, branch) |
+| C | Anh | `design/parts/part_c.md` | `src/domain/merge.py`, `tests/test_part_c.py` | `src/ui/panel_c.py` (merge) |
+| D | Trang | `design/parts/part_d.md` | `src/domain/status.py`, `search.py`, `tests/test_part_d.py` | `src/ui/panel_d.py` (status, search) |
+| E | An | `design/parts/part_e.md` | `src/domain/lineage.py`, `tests/test_part_e.py` | `src/ui/panel_e.py` (graph view) |
 
-## 2. Rules for everyone
-1. Work on your own branch (`part-b`, `part-c`, ...). Send work as a Pull Request. Check "Files changed" before merging. Merge only your own PR.
-2. Use only the names in `design/04_class_diagram.puml`. Need a new name? Ask Hoang.
-3. Log every AI use in `docs/AI_LOG.md`.
-4. Use the Part A sections as the format example (use case, CRC table, UML, test table).
-5. Post a short update on Line every evening: done / doing / blocked.
-6. If you will be late, tell the group before the deadline.
+Duy has no slice. Duy owns the problem brief, the Git tags, the Plan-mode audit and the reflection.
 
----
+## 3. The order
+Steps marked "in parallel" are done by everyone at the same time, each in their own file.
+A stage starts only when the one before it is done.
 
-## 3. M1 - Requirements (deadline Mon 14/12)
-| Who | Task |
+| Stage | Git checkpoint |
 |---|---|
-| Phuc | UC-01, CRC cards and test cases for Part A (done) |
-| Hoang | UC-02 Record & Branch; CRC card `ExperimentNode` |
-| Anh | UC-03 Merge; CRC card `ExperimentGraph`; merge all CRC cards into `03_crc_cards.md` |
-| Trang | UC-04 Run & Record Results, UC-06 Search & Filter; CRC card `GraphSearchEngine` |
-| An | UC-05 Explore Lineage; CRC for lineage methods |
-| Duy | Finish `01_problem_brief.md`; merge all use cases into `02_use_cases.md`; commit M1 |
+| 1 Design | commit `M1: Problem brief, Use Cases, CRC`, then tag `m2-design-freeze` |
+| 2 Code | tag `m3-domain-verified` |
+| 3 UI and demo | tag `m4-final-submission` |
+| Buffer: fix only, no new features | |
+| Demo | |
 
-**Done when:** every use case has main, alternative and exception flows; every class has a CRC card.
+### Stage 1 - Design (in parallel)
+1. **In parallel.** Each person writes one file `design/parts/part_x.md` with five parts: (1) your use case, (2) your CRC cards, (3) your methods and exceptions, (4) your sequence diagram as PlantUML text, (5) your test rows. Part D also writes the state diagram.
+2. **In parallel.** Each person opens a Pull Request with only their own file and merges it. Parts already in main (Hoang's UC-02, An's UC-05) are moved into the new files by their owners.
+3. Phuc copies the five parts into the shared files 02 to 07 (copy and paste, no rewriting). Duy commits `M1: Problem brief, Use Cases, CRC`.
+4. Duy runs the Plan-mode audit with OpenCode (Duy and Phuc install it first) and posts the mismatches. Each owner fixes their own part file. Phuc refreshes the shared files.
+5. Tag `m2-design-freeze`.
 
-## 4. M2 - Design freeze (deadline Wed 16/12)
-| Who | Task |
-|---|---|
-| Everyone | Send your methods/exceptions to Hoang, a sequence diagram for your use case to An, your test cases to Trang |
-| Hoang | Complete `04_class_diagram.puml` and the shared names list |
-| Trang | Complete `05_state_diagram.puml` (guards on the arrows) and `07_test_plan.md` |
-| An | Complete `06_sequence_diagrams.puml` |
-| Duy, Phuc | Install OpenCode and log in with GitHub Copilot |
-| Duy | Run OpenCode Plan mode to check that all design files agree; share the problems found |
-| File owners | Fix the problems in their files |
-| Everyone | Short meeting to confirm your part of the class diagram |
-| Duy | Tag `m2-design-freeze` |
-
-**Done when:** Plan mode finds no mismatch; every use case has classes, a sequence diagram and test rows.
+**Done when:** every use case has classes, a sequence diagram and test rows; Plan mode finds no mismatch; the tag is on GitHub.
 **After the tag:** any change in `design/` needs its own commit `design: <reason>` and a line in `AI_LOG.md`.
 
-## 5. M3 - Domain code and tests (deadline Fri 18/12)
-| Who | Task |
-|---|---|
-| Phuc | Run OpenCode Build to generate `src/domain/` and `tests/`; open a PR |
-| Everyone | Review your part in the PR: names match UML, rules present, a test for every TC row |
-| Phuc | Fix the review comments |
-| Guard owners | Mutation check: turn off your guard, run `pytest`, at least one test must fail |
-| Duy | Tag `m3-domain-verified` when `pytest` passes 100% |
+### Stage 2 - Code (core first, then in parallel)
+6. Phuc runs OpenCode Build for the shared core only: `ExperimentNode`, `ExperimentGraph`, repository and an empty `NotebookService`. Phuc merges it. This is the only step everyone waits for.
+7. **In parallel.** Each person pulls main, runs OpenCode Build for their own module and test file only, and opens a PR. Prompt: *"Implement only <your module> and <your test file> from design/parts/part_x.md. Do not edit other files."*
+8. **In parallel.** Each person runs `pytest` on their own tests and does the mutation check on their own guard: turn it off, at least one test must fail, turn it back on.
+9. Phuc connects the modules inside `NotebookService` and runs all tests. When everything passes, Duy tags `m3-domain-verified`.
 
-Mutation check owners:
 | Guard | Owner |
 |---|---|
 | Loop check when opening a project | Phuc |
@@ -79,31 +56,30 @@ Mutation check owners:
 
 **Done when:** all tests pass; every guard breaks a test when removed; no class outside the UML.
 
-## 6. M4 - UI and demo prep (deadline Sun 20/12)
-| Who | Task |
-|---|---|
-| An | UI layout (which panel goes where) and the demo script `docs/DEMO_SCRIPT.md` |
-| Phuc | Run OpenCode Build to generate `src/ui/app.py` from An's layout; fix bugs |
-| Everyone | Test your own panel; report bugs |
-| Everyone | Write one paragraph for the reflection: what changed in your design, what the AI did wrong, how you caught it |
-| Everyone | Full demo rehearsal, including error cases |
-| Duy | Merge the 2-page reflection; tag `m4-final-submission` |
-
-Panels:
-| Panel | Part |
-|---|---|
-| Choose / create / open project, load report | A |
-| Experiment form with LaTeX preview, Branch button | B |
-| Choose parents, parameter conflict table | C |
-| Status buttons, results form, search bar and filters | D |
-| Mermaid graph colored by status, ancestor highlight, app layout | E |
+### Stage 3 - UI and demo (in parallel)
+10. **In parallel.** Each person runs OpenCode Build for their own panel file. A panel only calls `NotebookService`. An writes `docs/UI_LAYOUT.md` first (one page) so the panels fit together.
+11. Phuc builds `src/ui/app.py`, which only places the five panels, and fixes joining problems.
+12. Everyone rehearses the full demo with `docs/DEMO_SCRIPT.md` (An), including error cases. Each member presents their own use case and can answer: *where is the data, which class does this, what happens if it goes wrong.*
+13. Each person writes one reflection paragraph (what changed in your design, what the AI did wrong, how you caught it). Duy merges them into 2 pages and tags `m4-final-submission`.
 
 **Done when:** every use case and error case can be shown live; the UI never reads files or checks rules itself.
 
-## 7. Demo day
-Each member presents their own use case and can answer:
-*where is the data, which class does this, what happens if it goes wrong.*
+### Last: buffer, then demo
+Fix bugs only. No new features. Drop the optional extras if anything is late.
 
-## 8. Optional extras (only if M3 is done early)
+## 4. Rules to stay independent
+1. Edit only your own files from the table in section 2. Need a change in someone else's file? Send them a short message on Line.
+2. Need a new method or class name? Write it in your own part file and tell Phuc. Phuc checks that it does not clash.
+3. Pull main before you start. Use your own branch (`part-b`, `part-c`, ...). Send a Pull Request, check "Files changed", merge only your own PR.
+4. Conflict on GitHub? "Resolve conflicts" -> "Accept both changes" -> "Mark as resolved" -> "Commit merge".
+5. Log every AI use in `docs/AI_LOG.md` under your own heading.
+6. After each step, post a short update on Line: done / doing / blocked.
+
+## 5. Decisions already made
+- **Skipped files keep their ID.** A broken file still reserves the ID in its file name, so a new node never overwrites it. Phuc adds `reserved_ids` to `LoadReport`.
+- **Lineage names accepted:** `ExperimentGraph.ancestors`, `ExperimentGraph.descendants`, `NotebookService.get_lineage`, class `Lineage`.
+- **Statuses stay:** PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. COMPLETED and ABANDONED are final.
+
+## 6. Optional extras (only if Stage 2 is done early)
 - Parameter diff: each node shows what changed from its parent (`lr: 0.01 -> 0.001`).
 - Best path: highlight the branch with the best metric.
