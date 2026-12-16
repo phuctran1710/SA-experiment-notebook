@@ -36,3 +36,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Problems found and fixed: none yet. New names (`get_lineage`, `ancestors`, `descendants`, `Lineage`)
   are proposals and must be confirmed by Hoang before M2.
 - Design change needed: no (before M2).
+- ### 2026-12-16 - Hoang (Member B) - ChatGPT - Chat
+- Goal: Prepare the design for UC-02 Record & Branch Experiment.
+- Prompt (short): Align Member B's design with the team's Part A examples and shared conventions.
+- Files changed: 02_use_cases.md, 03_crc_cards.md, 04_class_diagram.puml, 06_sequence_diagrams.puml, and 07_test_plan.md.
+- How I checked it: Compared the draft with the supplied design files and reviewed the edits on part-b.
+- Design change needed: Confirm the proposed method signatures and parameter-lock rules in the team review. OpenCode Plan Mode is pending.

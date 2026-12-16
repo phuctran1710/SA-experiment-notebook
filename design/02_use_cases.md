@@ -66,7 +66,45 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 
 ---
 
-## UC-02 Record & Branch Experiment - Part B (to do)
+## UC-02 Record & Branch Experiment
+- **Actor:** Researcher
+- **Goal:** Record a planned baseline or branch one experiment to try a parameter change.
+- **Preconditions:** The app is running. Save requires an open project.
+- **Trigger:** The researcher selects *Record Experiment* or *Branch Experiment*.
+
+### Main flow A - Record a baseline
+1. Enter a title, parameter rows, and any optional author, code file, equation, expected outcome or Markdown notes. The form previews LaTeX.
+2. The UI sends the fields and rows to NotebookService. The service validates them and allocates a project-local ID.
+3. The service prepares a PLANNED root with empty parent IDs and results and a null execution timestamp.
+4. The repository saves the node. The service publishes the updated graph and returns the node to the UI.
+
+### Main flow B - Branch one experiment
+1. Choose a parent in the open project. Enter a new title and any parameter overrides and optional metadata.
+2. NotebookService resolves the parent in the active graph, validates the input and allocates an ID.
+3. The parent creates a PLANNED child with one parent ID and an independent copy of parameters with the overrides applied. Results are empty and the execution timestamp is null.
+4. The repository saves the child. The service publishes the updated graph with the new edge and returns the child.
+
+### Alternative flows
+- **A1 Another baseline:** A project can contain multiple roots.
+- **A2 No overrides:** The child inherits all parent parameter values.
+- **A3 Edit parameters:** Select a node and submit replacement rows. The service saves the change if the domain permits it.
+
+### Exception flows
+- **E1 No project:** Show an error before processing a change.
+- **E2 Parent or edit target unavailable:** Show `NodeNotFoundError`.
+- **E3 Invalid input:** Reject blank title, blank or duplicate trimmed parameter names or invalid values. Validate duplicates before converting rows to a dictionary.
+- **E4 Completed parameters:** Reject a direct edit with `ParametersLockedError`. The researcher can branch to try a different setup.
+- **E5 Save fails:** Report the error and retain the previous active graph.
+
+### Postconditions
+- The saved node and its lineage are available on reopen. Only parent IDs are stored. Child IDs are derived.
+- Branching preserves the parent's parameter values, results and status.
+
+### Related
+- Rules: completed parameters are locked. Branch takes one parent. Merge belongs to UC-03.
+- Tests: TC-B01 to TC-B08.
+- Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
+
 ## UC-03 Merge Experiments - Part C (to do)
 ## UC-04 Run & Record Results - Part D (to do)
 
