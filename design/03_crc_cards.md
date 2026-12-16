@@ -50,4 +50,22 @@ expected_outcome, parent_ids, parameters, results, notes`
 
 `child_ids` is calculated, never saved.
 
-## Part B, C, D, E cards - to do
+## Part B cards
+
+### ExperimentNode (IH)
+| Responsibilities | Collaborators |
+|---|---|
+| Keep experiment identity, metadata, status, parameter values, results and lineage IDs | ExperimentGraph |
+| Create a planned child with one parent ID, an independent parameter copy and overrides | NotebookService |
+| Reject replacement of parameters after COMPLETED | |
+| Keep branch results empty and execution timestamp null | |
+
+### NotebookService (CT) - UC-02 responsibilities
+| Responsibilities | Collaborators |
+|---|---|
+| Validate form input and resolve the active project and source node | ExperimentGraph |
+| Stage each change on a separate working graph | ExperimentGraph, ExperimentNode |
+| Delegate branching and parameter changes to the domain node | ExperimentNode |
+| Save the changed node and publish the staged graph after successful persistence | NodeStorageRepository |
+
+## Part C, D, E cards - to do

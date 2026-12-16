@@ -90,3 +90,56 @@ R -> F : write <id>.md.tmp
 R -> F : os.replace(<id>.md.tmp, <id>.md)
 note right : safe write: the old file is\nreplaced in one step
 @enduml
+
+@startuml SD-02_record_or_branch
+title SD-02  UC-02 Record, Branch or Edit Parameters
+actor Researcher
+participant "app.py (UI)" as UI
+participant NotebookService as S
+participant "ExperimentGraph (staged)" as G
+participant ExperimentNode as N
+participant NodeStorageRepository as R
+
+Researcher -> UI : Submit experiment details or parameter rows
+alt record root
+  UI -> S : record_experiment(title, parameter_rows, author, code_file, equation, expected_outcome, notes)
+else branch one parent
+  UI -> S : branch_experiment(parent_id, title, override_rows, author, code_file, equation, expected_outcome, notes)
+else edit parameters
+  UI -> S : update_experiment_parameters(node_id, parameter_rows)
+end
+group Prepare change (abort on any error)
+  S -> S : current_graph()
+  S -> S : _validate_parameter_rows(rows)
+  S -> G : copy_for_update()
+  G --> S : detached working graph
+  alt edit parameters
+    S -> G : get(node_id)
+    G --> S : target node
+    S -> N : update_parameters(parameters)
+  else record or branch
+    S -> G : next_node_id()
+    alt branch
+      S -> G : get(parent_id)
+      G --> S : parent node
+      S -> N : branch_child(node_id, title, overrides, author, code_file, equation, expected_outcome, notes)
+      N --> S : planned child
+    else record
+      note over S : Prepare a planned root with the allocated ID
+    end
+    S -> G : add_node(node)
+  end
+end
+alt preparation succeeded
+  S -> R : save_node(node)
+  alt save succeeded
+    note over S : Publish the staged graph
+    S --> UI : saved node
+    UI --> Researcher : show node and lineage
+  else storage error
+    S --> UI : error, retain previous active graph
+  end
+else domain error
+  S --> UI : error, retain previous active graph
+end
+@enduml

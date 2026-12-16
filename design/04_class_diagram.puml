@@ -1,6 +1,6 @@
 @startuml 04_class_diagram
 ' Owner: Part B (Hoang) merges this file.
-' The Part A classes are complete. Other parts add their methods where marked.
+' Part A and the proposed Part B contract are included.
 ' These names are the contract for src/domain (see AGENTS.md section 4).
 hide empty members
 skinparam classAttributeIconSize 0
@@ -27,7 +27,8 @@ class ExperimentNode {
   +parameters: dict[str, Any]
   +results: dict[str, float]
   +notes: str
-  ' -- Part B adds methods here (e.g. branch_child) --
+  +branch_child(node_id: str, title: str, overrides: dict[str, Any], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode
+  +update_parameters(parameters: dict[str, Any]) -> None
 }
 
 class ExperimentGraph {
@@ -40,6 +41,9 @@ class ExperimentGraph {
   +add_edge(parent_id: str, child_id: str) -> None
   -_would_create_cycle(parent_id: str, child_id: str) -> bool
   -_check_no_cycle() -> None
+  +copy_for_update() -> ExperimentGraph
+  +next_node_id() -> str
+  +add_node(node: ExperimentNode) -> None
   ' -- Part C adds merge methods here --
 }
 
@@ -69,7 +73,11 @@ class NotebookService {
   +create_project(parent_dir: Path, name: str) -> LoadReport
   +open_project(project_dir: Path) -> LoadReport
   +current_graph() -> ExperimentGraph
-  ' -- Parts B, C, D, E add their operations here --
+  +record_experiment(title: str, parameter_rows: list[tuple[str, Any]], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode
+  +branch_experiment(parent_id: str, title: str, override_rows: list[tuple[str, Any]], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode
+  +update_experiment_parameters(node_id: str, parameter_rows: list[tuple[str, Any]]) -> ExperimentNode
+  -_validate_parameter_rows(rows: list[tuple[str, Any]]) -> dict[str, Any]
+  ' -- Parts C, D, E add their operations here --
 }
 
 class GraphSearchEngine {
@@ -81,6 +89,16 @@ class NodeNotFoundError <<exception>>
 class ProjectNotFoundError <<exception>>
 class ProjectAlreadyExistsError <<exception>>
 class InvalidNodeFileError <<exception>>
+class ParametersLockedError <<exception>>
+class InvalidExperimentInputError <<exception>>
+class NoOpenProjectError <<exception>>
+
+note right of ExperimentGraph
+  copy_for_update detaches nodes and mutable values.
+  add_node validates ID and all parent IDs before updating links.
+  next_node_id allocates an unused ID in the active project
+  following AS-9. Confirm with Part A how skipped files reserve IDs.
+end note
 
 NotebookService --> "0..1" NodeStorageRepository
 NotebookService --> "0..1" ExperimentGraph
@@ -96,4 +114,7 @@ ExperimentGraph ..> LoadReport : fills
 ExperimentGraph ..> CycleDetectedError : raises
 ExperimentGraph ..> NodeNotFoundError : raises
 GraphSearchEngine ..> ExperimentGraph
+ExperimentNode ..> ParametersLockedError : raises
+NotebookService ..> InvalidExperimentInputError : raises
+NotebookService ..> NoOpenProjectError : raises
 @enduml
