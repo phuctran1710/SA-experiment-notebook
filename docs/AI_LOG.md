@@ -94,3 +94,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Files changed: shared design files 02–07, integration copies of Parts B and E, the requirements traceability matrix and `docs/BRANCH_DELIVERY_TRACKER.md`.
 - How I checked it: Rendered all 13 diagrams with PlantUML, checked 59 domain method messages for class, method name and argument count, and verified six Use Cases, seven domain classes, 55 unique test rows and 11 traceability rows.
 - Review pending: Team ownership, stakeholder interview evidence, and the cross-part decisions in the tracker. OpenCode Plan and the official M2–M4 checkpoints are still pending.
+
+### 2026-12-20 - Anh (Part C) - Codex - Local preview
+- Goal: Provide a runnable NiceGUI website for browser testing of UC-01 through UC-06 in a separate local preview checkout based on `dc0bb05`.
+- Files changed: preview launcher, domain modules, NiceGUI page and styling, preview dependency list, and pytest suite.
+- How I checked it: Ran all 62 collected pytest cases, mapped all 55 planned IDs, exercised the six Use Cases through a real browser on a temporary workspace, and verified all five mutation failure-and-restoration pairs.
+- Preview-specific choices: Used `latex2mathml` for NiceGUI's LaTeX rendering and advanced the project revision after every successful project activation, including creation.
+- Milestone handoff: Formal OpenCode Plan audit, team M2–M4 tags and the live stakeholder demo remain separate from this functional preview.
