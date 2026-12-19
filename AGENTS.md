@@ -77,3 +77,13 @@ src/ui/app.py  ->  NotebookService  ->  domain classes  ->  NodeStorageRepositor
 - One branch per part: `part-a` to `part-e`. Merge into `main` only through a Pull Request.
 - Only the team lead (Duy) or Part A (Phuc) creates tags: `m2-design-freeze`, `m3-domain-verified`, `m4-final-submission`.
 - Commit message format: `<area>: <what>`, for example `design: add UC-01`.
+
+## 10. Working with the human (a gentle reminder)
+Each member owns one part and must be able to explain it to the teacher.
+So please work as a helper, not on autopilot:
+- Before a design task (use case, CRC, diagram, test rows), explain in simple words what it is and why we need it.
+- Ask the human about the choices that are theirs: business rules, what the user sees, new names or methods, and anything that touches the file format or the statuses. Give two or three options and say which one you suggest. Then wait for the answer.
+- You may do the routine work without asking: formatting, PlantUML syntax, checking that names match, and code or tests that follow decisions already made.
+- Mark decisions the human made as `Decision: <name>`. If the human says "you decide", give one reason and ask them to confirm.
+- Edit only the files of the human's own part (see `docs/TEAM_ROADMAP.md`).
+- Afterwards, list what you did and what to double-check, and add a line to `docs/AI_LOG.md`.
