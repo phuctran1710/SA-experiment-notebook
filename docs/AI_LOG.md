@@ -42,3 +42,49 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Files changed: 02_use_cases.md, 03_crc_cards.md, 04_class_diagram.puml, 06_sequence_diagrams.puml, and 07_test_plan.md.
 - How I checked it: Compared the draft with the supplied design files and reviewed the edits on part-b.
 - Design change needed: Confirm the proposed method signatures and parameter-lock rules in the team review. OpenCode Plan Mode is pending.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Document UC-03 using the researcher's merge example and Anh's choices for unresolved conflicts.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Compared the E002, E003 and E004 sample files with the example, and checked the flow against the problem brief, shared use cases and file format.
+- Design review pending: Parameter keys missing from some parents, parent status eligibility, and identification of stale selections after a project switch.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Map the agreed UC-03 flow to CRC responsibilities and combine the graph duties described by Parts A, B and E.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Mapped UC-03 steps and exception flows to the CRC cards, and compared graph and service responsibilities with the shared UML, existing CRC cards and Part A's reserved-ID decision.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to inherit a parameter when its supplied values agree and start the UC-03 method inventory.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Updated the use case and graph CRC together, and compared the reused signatures and exceptions with the shared class diagram.
+- Design review pending: Parent status eligibility, preview context after switching projects, and the new preview and confirmation signatures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to restrict UC-03 parents to `COMPLETED` experiments.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Traced the eligibility guard through the Use Case, CRC, preview and confirmation contracts, and checked the statuses in the E002, E003 and E004 sample files.
+- Design review pending: Preview context after switching projects and the new preview and confirmation signatures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to cancel merge previews on successful project switches and draft the method signatures.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Traced successful switch, failed open and stale confirmation against Part A's project activation flow and the UC-03 CRC cards.
+- Design review pending: Proposed signatures, project revision integration with Part A and the exception types for E4, E7 and E8.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to use three dedicated exception types and express the agreed Preview and Confirm flows as sequence diagrams.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Compared the method messages with the shared or proposed signatures, traced the exception branches back to UC-03, and rendered both diagrams locally with PlantUML.
+- Design review pending: Integration of UC-03 signatures and exceptions into the shared class diagram, and project revision integration with Part A.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Turn the agreed UC-03 Main Flow, Alternative Flows and Exception Flows into domain test rows and demo checks.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Matched TC-C01 to TC-C14 to the UC-03 flows, distinguished the live edge guard from Part A's load-time cycle check, and mapped both mutation checks to their expected failures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Consolidate the CRC cards from Parts A–E into the shared file.
+- Files changed: `design/03_crc_cards.md`, `docs/AI_LOG.md`.
+- How I checked it: Covered UC-01 through UC-06, deduplicated cards for shared classes, and traced responsibilities to the part designs and shared Class Diagram.
+- Design review pending: Carry the reserved-ID, merge, lifecycle, lineage and search contracts into the shared Class Diagram during integration.
