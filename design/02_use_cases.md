@@ -9,10 +9,30 @@
 | UC-05 | Explore Lineage | Part E (An) |
 | UC-06 | Search & Filter | Part D (Trang) |
 
-The team lead (Duy) merges all parts. Please follow the same template as UC-01:
-Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flows, Postconditions, Related.
+Integration draft assembled from Parts A–E for owner review.
 
----
+## Use Case Diagram
+
+```plantuml
+@startuml UC_Project_B
+left to right direction
+actor Researcher
+rectangle "Experiment Notebook" {
+  usecase "UC-01 Manage Projects" as UC01
+  usecase "UC-02 Record & Branch Experiment" as UC02
+  usecase "UC-03 Merge Experiments" as UC03
+  usecase "UC-04 Run & Record Results" as UC04
+  usecase "UC-05 Explore Lineage" as UC05
+  usecase "UC-06 Search & Filter" as UC06
+}
+Researcher --> UC01
+Researcher --> UC02
+Researcher --> UC03
+Researcher --> UC04
+Researcher --> UC05
+Researcher --> UC06
+@enduml
+```
 
 ## UC-01 Manage Projects
 - **Actor:** Researcher
@@ -37,6 +57,7 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 5. The system checks that the graph has no loop.
 6. The loaded project replaces the project that was open.
 7. The system shows the graph and a load report (number of nodes, roots, skipped files).
+   If files were skipped, the list of skipped files (file name and reason) stays visible on the screen until another project is opened.
 
 ### Alternative flows
 - **A1 Switch project:** A project is already open and the researcher opens another one.
@@ -49,7 +70,9 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 - **E2 Not a project folder (B2):** The system shows `ProjectNotFoundError`. The old project stays open.
 - **E3 Broken node file (B3):** Bad YAML, a missing required field, a wrong type, or an unknown
   `schema_version`. The file is skipped and listed in the load report. Other nodes still load.
-- **E4 Same node id twice (B3):** The second file is skipped and reported.
+  The file name still reserves its node id (for example `E003.md` reserves `E003`), so a new node never gets that id.
+  The researcher sees a message such as "E003.md was skipped: missing title" and can look at the list again at any time.
+- **E4 Same node id twice (B3):** The second file is skipped and reported. Its file name id is reserved too.
 - **E5 Missing parent (B4):** A `parent_id` points to a node that does not exist.
   That link is removed and reported. The node still loads.
 - **E6 Loop in files (B5):** Hand-edited files make a loop. The system shows `CycleDetectedError`.
@@ -61,7 +84,7 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 
 ### Related
 - Rules: no loops; `child_ids` rebuilt on load.
-- Tests: TC-A01 to TC-A13.
+- Tests: TC-A01 to TC-A14.
 - Classes: `NotebookService`, `NodeStorageRepository`, `ExperimentGraph`, `LoadReport`.
 
 ---
@@ -105,12 +128,123 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 - Tests: TC-B01 to TC-B08.
 - Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
 
-## UC-03 Merge Experiments - Part C (to do)
-## UC-04 Run & Record Results - Part D (to do)
+---
+
+## UC-03 Merge Experiments
+
+- **Actor:** Researcher
+- **Goal:** Plan a new experiment using parameters from two or more completed experiments and preserve its lineage.
+- **Preconditions:** The notebook is running.
+- **Trigger:** The researcher chooses *Merge Experiments*.
+- **Source:** Interview finding F4 and assumption AS-4 in the problem brief.
+
+### Main flow
+
+1. The system shows the experiments in the active project. The researcher selects at least two distinct `COMPLETED` experiments as parents and supplies a title for the new experiment.
+2. The system verifies that each selected parent is `COMPLETED` and compares the values supplied for each parameter key. If the parents that supply a key all give it the same value, the system inherits that value. If they supply different values, the system shows the key with the available values and their source parents.
+3. The researcher chooses one of the displayed values for each conflicting key and confirms the merge.
+4. The system checks that the preview is still valid for the active project. It revalidates that the selected parents belong to that project and that all are `COMPLETED`. It checks that every conflict is resolved, prepares a new `PLANNED` experiment with the merged parameters, the selected `parent_ids`, empty `results` and `executed_at` unset, and validates the new links against the graph rules.
+5. The system saves the new experiment as a Markdown file. It publishes the updated graph after the save succeeds and shows the new node with its incoming links.
+
+### Alternative flow
+
+- **A1 No parameter conflicts (step 2):** The system shows the inherited configuration. The researcher confirms without making conflict selections, and the flow resumes at step 4.
+- **A2 Key absent from some parents (step 2):** A parent that lacks a key contributes no value for it. For example, if one parent supplies `dropout = 0.2` and the other omits `dropout`, the preview includes `dropout = 0.2` without asking the researcher to choose.
+- **A3 Switch project before confirmation (between steps 2 and 4):** When UC-01 successfully switches the active project, the system immediately clears the merge preview and its unsubmitted choices. The researcher selects parents again in the active project to start a new preview.
+
+### Exception flows
+
+- **E1 No active project (step 1):** The system reports `NoOpenProjectError`.
+- **E2 Fewer than two distinct parents (step 2):** The system asks the researcher to select at least two different experiments.
+- **E3 Parent unavailable (step 2 or 4):** An ID that is absent from the active project raises `NodeNotFoundError`.
+- **E4 Conflict unresolved (step 4):** The system reports `UnresolvedMergeConflictError` with the keys that still need a valid choice. The dialog keeps the researcher's existing valid choices. After choosing the remaining values, the researcher can confirm again.
+- **E5 Invalid link (step 4):** If a candidate link would create a cycle, the graph raises `CycleDetectedError`.
+- **E6 Save fails (step 5):** The system reports the storage error and keeps the previous active graph.
+- **E7 Ineligible parent (step 2 or 4):** If any selected parent has status `PLANNED`, `IN_PROGRESS` or `ABANDONED`, the system reports `IneligibleMergeParentError` and identifies the affected parents. The researcher can choose `COMPLETED` replacements.
+- **E8 Stale preview (step 4):** If a confirmation from the previous project activation reaches the system, it reports `StaleMergePreviewError` before resolving parent IDs and asks the researcher to start a new preview.
+
+### Postconditions
+
+- **Success:** The new experiment is saved and visible with one incoming link from each selected parent. The parents retain their parameters, results and status. The repository persists `parent_ids`, and reopening the project rebuilds the corresponding child links.
+- **Failure:** The graph and saved experiment files remain as they were before the attempt.
+
+### Example
+
+| Parameter | E002 | E003 | Merged value |
+|---|---:|---:|---:|
+| `model` | `cnn` | `cnn` | `cnn` |
+| `batch_size` | `64` | `64` | `64` |
+| `lr` | `0.001` | `0.01` | `0.001` from E002 |
+| `epochs` | `20` | `50` | `50` from E003 |
+
+The sample project records this outcome as E004 with `parent_ids: [E002, E003]` and status `PLANNED`. If the researcher confirms after choosing only `lr`, E4 asks for the `epochs` choice and retains the selected `lr` in the dialog.
+
+**Decision: Anh.** The researcher selects a value shown from a parent for each conflict. An incomplete confirmation preserves the choices in the dialog for the next attempt.
+
+**Decision: Anh.** Automatically inherit a key when its supplied values agree, including when only one parent supplies it.
+
+**Decision: Anh.** Only `COMPLETED` experiments are eligible as parents for UC-03. Enforce this guard at preview and confirmation. The new experiment starts in `PLANNED`.
+
+**Decision: Anh.** Cancel the merge preview immediately after a successful project switch. Returning to the earlier project requires a new preview.
+
+**Decision: Anh.** Use separate exception types for an unresolved conflict, an ineligible parent, and a stale preview.
+
+### Related
+
+- **Requirements:** R5 (acyclic graph), R7 (merge experiments).
+- **Related use cases:** UC-01 (load and rebuild links), UC-04 (start and record results), UC-05 (explore lineage).
+- **Tests:** TC-C01 to TC-C14.
+- **Cross-part dependency:** Coordinate project-switch invalidation with Part A's UC-01 project activation flow.
 
 ---
 
-## UC-05 Explore Lineage - Part E (An)
+## UC-04 Run & Record Results
+- **Actor:** Researcher
+- **Goal:** Start an experiment, record numeric metrics, and complete or abandon it.
+- **Preconditions:** A project is open and the selected experiment exists in the current graph.
+- **Trigger:** The researcher selects an experiment and chooses *Start*, *Record Metric*, *Complete*, or *Abandon*.
+
+### Main flow
+1. The researcher selects a PLANNED experiment and chooses *Start*.
+2. The system changes the status to IN_PROGRESS and saves the node.
+3. The researcher enters a metric name and numeric value.
+4. The system validates the metric and records it in `results`.
+5. The system saves the updated node and displays the metric.
+6. The researcher may repeat steps 3-5 to record more metrics.
+7. The researcher chooses *Complete*.
+8. The system checks that the experiment is IN_PROGRESS and `results` contains at least one metric.
+9. The system changes the status to COMPLETED, sets `executed_at`, locks it and locks the parameters.
+10. The system saves the updated node and displays its results.
+
+### Alternative flows
+- **A1 Continue an experiment:** If the experiment is already IN_PROGRESS, the researcher can record metrics or complete it.
+- **A2 Update a metric:** If the researcher enters a metric name already in `results`, the system updates its value.
+- **A3 Abandon an experiment:** The researcher chooses *Abandon* on a PLANNED or IN_PROGRESS experiment. The system changes its status to ABANDONED, retains recorded results and saves the node.
+- **A4 Continue later:** An IN_PROGRESS experiment can be left and resumed later with its saved results.
+
+### Exception flows
+- **E1 No open project:** The system raises `NoOpenProjectError`.
+- **E2 Unknown node:** The system raises `NodeNotFoundError`.
+- **E3 Invalid state:** The system rejects the operation and raises `InvalidStateTransitionError`.
+- **E4 No metrics:** Completing an experiment with empty `results` raises `MissingMetricError`. The status stays IN_PROGRESS and `executed_at` stays unchanged.
+- **E5 Invalid metric:** An empty metric name or invalid numeric value raises `InvalidMetricError`.
+- **E6 Save failure:** The system reports the storage error and keeps the previous active graph.
+
+### Postconditions
+- Successful changes are saved to the experiment's Markdown file.
+- A COMPLETED experiment has at least one metric.
+- COMPLETED and ABANDONED are final states.
+- A rejected operation leaves the previous experiment unchanged.
+
+### Related
+- UC-01 Manage Projects
+- UC-02 Record & Branch Experiment
+- UC-05 Explore Lineage
+- UC-06 Search & Filter
+
+---
+
+## UC-05 Explore Lineage
 - **Actor:** Researcher
 - **Goal:** Pick one experiment and see where it came from (all its ancestors, back to the
   roots) and what was built on it (all its descendants), so the researcher can decide to keep
@@ -158,12 +292,50 @@ Actor, Goal, Preconditions, Trigger, Main flow, Alternative flows, Exception flo
 ### Related
 - Rules: the graph has no loops (checked in UC-01 and UC-03), so following parents or children
   always stops; `child_ids` is rebuilt on load (UC-01), so descendants are correct after reopening.
-- Tests: TC-E rows (sent to Trang for `07_test_plan.md` in M2).
+- Tests: TC-E01 to TC-E06 (integration draft for Part E review).
 - Classes: `NotebookService.get_lineage`, `ExperimentGraph.ancestors`, `ExperimentGraph.descendants`,
-  `Lineage` (method and class names proposed to Hoang for `04_class_diagram.puml`).
-- Optional extras, only if M3 is done early (roadmap section 8): parameter diff with the parent;
+  `Lineage`.
+- Optional extras, only if M3 is done early (roadmap section 6): parameter diff with the parent;
   highlight the best path by a chosen metric.
 
 ---
 
-## UC-06 Search & Filter - Part D (to do)
+## UC-06 Search & Filter
+- **Actor:** Researcher
+- **Goal:** Find experiments in the current project by status, parameter range, metric threshold or keyword in notes.
+- **Preconditions:** A project is open and its experiment graph is loaded.
+- **Trigger:** The researcher enters a keyword or changes a search filter.
+
+### Main flow
+1. The researcher opens the search and filter panel.
+2. The researcher enters one or more criteria: status, parameter name and range, metric name and minimum value, or a keyword in notes.
+3. The system validates the criteria.
+4. The system gets all nodes from the current graph.
+5. The system checks each node against the active criteria.
+6. The system includes a node only if it matches every active criterion.
+7. The system displays the matching experiments.
+8. The researcher may select a result to inspect it or explore its lineage.
+
+### Alternative flows
+- **A1 No filters:** The system returns all experiments in the current project.
+- **A2 No matches:** The system returns an empty list and displays "No matching experiments".
+- **A3 Clear filters:** The researcher clears the criteria and the system displays all experiments.
+- **A4 Missing parameter or metric:** A node without the requested parameter or metric is excluded.
+- **A5 Keyword search:** Matching ignores uppercase and lowercase differences.
+- **A6 Range boundaries:** Values equal to the minimum or maximum are included.
+
+### Exception flows
+- **E1 No open project:** The system raises `NoOpenProjectError`.
+- **E2 Invalid range:** If minimum is greater than maximum, the system raises `InvalidSearchCriteriaError`.
+- **E3 Invalid criteria:** Invalid numeric input or a numeric filter without its parameter or metric name raises `InvalidSearchCriteriaError`.
+
+### Postconditions
+- The displayed nodes match all active criteria.
+- Search uses only nodes in the current project.
+- The graph, node data and files are unchanged.
+
+### Related
+- UC-01 Manage Projects
+- UC-04 Run & Record Results
+- UC-05 Explore Lineage
+- Tests: TC-D07 to TC-D11.

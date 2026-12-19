@@ -88,3 +88,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Files changed: `design/03_crc_cards.md`, `docs/AI_LOG.md`.
 - How I checked it: Covered UC-01 through UC-06, deduplicated cards for shared classes, and traced responsibilities to the part designs and shared Class Diagram.
 - Design review pending: Carry the reserved-ID, merge, lifecycle, lineage and search contracts into the shared Class Diagram during integration.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Assemble a team integration draft on part-c and track measurable outputs through design review, domain build, demo and submission.
+- Files changed: shared design files 02–07, integration copies of Parts B and E, the requirements traceability matrix and `docs/BRANCH_DELIVERY_TRACKER.md`.
+- How I checked it: Rendered all 13 diagrams with PlantUML, checked 59 domain method messages for class, method name and argument count, and verified six Use Cases, seven domain classes, 55 unique test rows and 11 traceability rows.
+- Review pending: Team ownership, stakeholder interview evidence, and the cross-part decisions in the tracker. OpenCode Plan and the official M2–M4 checkpoints are still pending.

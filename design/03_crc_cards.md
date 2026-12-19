@@ -102,12 +102,12 @@ matching rules for statuses, parameters, metrics and notes.
 ## Class Diagram integration
 
 - `NodeStatus` is the lifecycle enum used by `ExperimentNode` and search filters.
-- Carry Part A's `reserved_ids` decision and Part E's accepted `Lineage` class
-  and operations into the shared Class Diagram.
-- Reconcile the proposed merge methods, exceptions and project revision
-  from Part C and the lifecycle and search methods and exceptions from Part D
-  with the shared Class Diagram during the design audit.
+- The shared Class Diagram draft includes Part A's `reserved_ids` decision and
+  Part E's accepted `Lineage` class and operations.
+- Review the draft merge, lifecycle and search contracts with their owners
+  during the design audit. Part A and Part C also review project revision handling.
 
 **Design sources:** [Shared Use Cases](02_use_cases.md),
-[Part A](parts/part_a.md), Part C's UC-03 design,
-[Part D](parts/part_d.md), and the [Team Roadmap](../docs/TEAM_ROADMAP.md).
+[Part A](parts/part_a.md), [Part B](parts/part_b.md), [Part C](parts/part_c.md),
+[Part D](parts/part_d.md), [Part E](parts/part_e.md), and the
+[Team Roadmap](../docs/TEAM_ROADMAP.md).
