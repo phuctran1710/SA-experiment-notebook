@@ -17,7 +17,8 @@ You work in your own files, so there are no Git conflicts and nobody waits for a
 | D | Trang | `design/parts/part_d.md` | `src/domain/status.py`, `search.py`, `tests/test_part_d.py` | `src/ui/panel_d.py` (status, search) |
 | E | An | `design/parts/part_e.md` | `src/domain/lineage.py`, `tests/test_part_e.py` | `src/ui/panel_e.py` (graph view) |
 
-Duy has no slice. Duy owns the problem brief, the Git tags, the Plan-mode audit and the reflection.
+Duy has no slice. Duy owns the problem brief, the merging and joining work (design files 02 to 07, the modules in `NotebookService`, the panels in `app.py`), the Plan-mode audit, the Git tags and the reflection.
+Phuc owns the plan and the progress board (`docs/PROGRESS.md`), plus Part A and the shared core.
 
 ## 3. The order
 Steps marked "in parallel" are done by everyone at the same time, each in their own file.
@@ -34,8 +35,8 @@ A stage starts only when the one before it is done.
 ### Stage 1 - Design (in parallel)
 1. **In parallel.** Each person writes one file `design/parts/part_x.md` with five parts: (1) your use case, (2) your CRC cards, (3) your methods and exceptions, (4) your sequence diagram as PlantUML text, (5) your test rows. Part D also writes the state diagram.
 2. **In parallel.** Each person opens a Pull Request with only their own file and merges it. Parts already in main (Hoang's UC-02, An's UC-05) are moved into the new files by their owners.
-3. Phuc copies the five parts into the shared files 02 to 07 (copy and paste, no rewriting). Duy commits `M1: Problem brief, Use Cases, CRC`.
-4. Duy runs the Plan-mode audit with OpenCode (Duy and Phuc install it first) and posts the mismatches. Each owner fixes their own part file. Phuc refreshes the shared files.
+3. Duy copies the five parts into the shared files 02 to 07 (copy and paste, no rewriting) and commits `M1: Problem brief, Use Cases, CRC`. Phuc helps with Part A questions.
+4. Duy runs the Plan-mode audit with OpenCode (Duy and Phuc install it first) and posts the mismatches. Each owner fixes their own part file. Duy refreshes the shared files.
 5. Tag `m2-design-freeze`.
 
 **Done when:** every use case has classes, a sequence diagram and test rows; Plan mode finds no mismatch; the tag is on GitHub.
@@ -45,7 +46,7 @@ A stage starts only when the one before it is done.
 6. Phuc runs OpenCode Build for the shared core only: `ExperimentNode`, `ExperimentGraph`, repository and an empty `NotebookService`. Phuc merges it. This is the only step everyone waits for.
 7. **In parallel.** Each person pulls main, runs OpenCode Build for their own module and test file only, and opens a PR. Prompt: *"Implement only <your module> and <your test file> from design/parts/part_x.md. Do not edit other files."*
 8. **In parallel.** Each person runs `pytest` on their own tests and does the mutation check on their own guard: turn it off, at least one test must fail, turn it back on.
-9. Phuc connects the modules inside `NotebookService` and runs all tests. When everything passes, Duy tags `m3-domain-verified`.
+9. Duy connects the modules inside `NotebookService` and runs all tests. Failing tests go back to the owner of that part. When everything passes, Duy tags `m3-domain-verified`.
 
 | Guard | Owner |
 |---|---|
@@ -58,7 +59,7 @@ A stage starts only when the one before it is done.
 
 ### Stage 3 - UI and demo (in parallel)
 10. **In parallel.** Each person runs OpenCode Build for their own panel file. A panel only calls `NotebookService`. An writes `docs/UI_LAYOUT.md` first (one page) so the panels fit together.
-11. Phuc builds `src/ui/app.py`, which only places the five panels, and fixes joining problems.
+11. Duy builds `src/ui/app.py`, which only places the five panels, and fixes joining problems.
 12. Everyone rehearses the full demo with `docs/DEMO_SCRIPT.md` (An), including error cases. Each member presents their own use case and can answer: *where is the data, which class does this, what happens if it goes wrong.*
 13. Each person writes one reflection paragraph (what changed in your design, what the AI did wrong, how you caught it). Duy merges them into 2 pages and tags `m4-final-submission`.
 
@@ -74,6 +75,7 @@ Fix bugs only. No new features. Drop the optional extras if anything is late.
 4. Conflict on GitHub? "Resolve conflicts" -> "Accept both changes" -> "Mark as resolved" -> "Commit merge".
 5. Log every AI use in `docs/AI_LOG.md` under your own heading.
 6. After each step, post a short update on Line: done / doing / blocked.
+7. Tick your line in `docs/PROGRESS.md` when a step is done. Phuc reads the board after each step.
 
 ## 5. Decisions already made
 - **Skipped files keep their ID.** A broken file still reserves the ID in its file name, so a new node never overwrites it. Phuc adds `reserved_ids` to `LoadReport`.
