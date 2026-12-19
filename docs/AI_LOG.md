@@ -108,3 +108,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Data migration: Split E005 and E006 into the ResNet sample project and kept E004 unchanged. Backed up the active sample before moving any node files.
 - Verification: 63 pytest cases passed and cover 58 Test Case IDs. Browser checks exercised all six Use Cases plus the vertical graph, parameter dropdown, and inheritance of new custom keys. Seven isolated mutation runs failed with a guard removed and passed after restoration.
 - Course handoff: The single-baseline revision is implemented and documented in the local preview for team review before integration into the submission branch.
+
+### 2026-12-20 - Anh (Part C) - Codex - Preview publication
+- Goal: Publish the tested website preview and the manual QA checklist on `part-c` for Draft PR #13.
+- Files changed: Added the checklist workbook and updated the preview guide, README, and delivery tracker.
+- How I checked it: Fast-forwarded the reviewed preview commits, verified the workbook copy, and reran pytest against the publication checkout.
+- Milestone handoff: The published branch is a functional preview for review. The official OpenCode Plan result and course tags are separate checkpoints.

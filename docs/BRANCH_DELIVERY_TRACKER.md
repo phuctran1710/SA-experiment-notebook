@@ -10,6 +10,20 @@ and the M2–M4 tags are recorded when their acceptance criteria are met. Owners
 are based on the Team Roadmap. PR #12 proposes moving several integration
 responsibilities from Phuc to Duy; confirm the final split at design review.
 
+## Functional preview on part-c
+
+The website preview now implements UC-01 through UC-06, with a single baseline
+per project, a top-down DAG, and parent-based parameter options.
+The browser test covered all six Use Cases and three interface checks.
+All 63 collected pytest cases passed, covering 58 Test Case IDs. Seven
+temporary guard mutations failed as expected and passed after restoration.
+The [manual checklist](CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx)
+contains the 58 Test Cases and three UI checks.
+
+These results are for the functional preview in Draft PR #13. The scoreboard
+below records the original design-review baseline; official milestone evidence
+is collected at the relevant course checkpoint.
+
 ## Output scoreboard
 
 | Output | Measure | Branch evidence | Status |

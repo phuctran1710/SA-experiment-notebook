@@ -46,7 +46,10 @@ Final verification for this revision covered all 58 Test Case IDs in 63
 passing pytest cases, all six Use Cases in a browser, and seven mutation
 checks. The two root guards were tested alongside the five original guards.
 
-This local checkout is derived from Part C design commit `dc0bb05`. The
-one-baseline requirement supersedes the earlier multi-root assumption for
-the preview. The shared design should reflect this revision when the team
-integrates the preview changes.
+The [manual checklist workbook](docs/CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx)
+contains all 58 Test Plan IDs and three additional UI checks.
+
+This functional preview is available on `part-c` for review in
+[Draft PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13).
+The course OpenCode Plan audit and milestone tags remain separate
+checkpoints in the [delivery tracker](docs/BRANCH_DELIVERY_TRACKER.md).
