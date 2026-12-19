@@ -4,12 +4,12 @@ Owner: Phuc. After the tag `m2-design-freeze` this file is the source for the Pa
 It replaces the Part A text there. The only new rule is `reserved_ids` (decision D2 below).
 
 ## My decisions
-| ID | Decision | Options considered | Choice | Why (in my words) |
+| ID | Decision | Options considered | Choice | Why |
 |---|---|---|---|---|
-| D1 | Broken node file when opening a project | Skip and report / stop opening | Skip and report (AS-6) | AI suggestion: one bad file should not block the whole project. **Phuc: add your own reason.** |
-| D2 | Does a skipped file keep its node id? | Keep (from the file name) / forget it | Keep, as `reserved_ids` | AI suggestion: a new node must never overwrite a file that can still be repaired. **Phuc: add your own reason.** |
-| D3 | What `project.yaml` stores | Metadata only / metadata plus node list | Metadata only (AS-7) | AI suggestion: the node files are the single source, so hand edits cannot make a list wrong. **Phuc: add your own reason.** |
-| D4 | When a node is saved | After every change / on a Save button | After every change (AS-10) | AI suggestion: nothing is lost if the app closes. **Phuc: add your own reason.** |
+| D1 | Broken node file when opening a project | Skip and report / stop opening / and 4 more | Skip and report (AS-6). The report is shown when the project opens and the skipped-files list stays on screen. | Decision: Phuc. One broken file should not block the whole project, but the researcher must always see which file is broken. |
+| D2 | Does a skipped file keep its node id? | Keep from the file name / forget / `_broken/` folder / UUID / counter / block new nodes | Keep, as `reserved_ids` | Decision: Phuc. A new node must never overwrite a file the researcher can still repair. |
+| D3 | What `project.yaml` stores | Name and version only / plus node list / plus `next_id` / and 3 more | Name and version only (AS-7) | Decision: Phuc. The data lives in one place only, so hand edits or deleted files cannot make a list wrong. |
+| D4 | When a node is saved | After every change / Save button / timer / on close / `.bak` copy / draft | After every change (AS-10) | Decision: Phuc. The researcher never has to remember to save and loses nothing if the computer stops suddenly. |
 
 ## 1. Use case
 ## UC-01 Manage Projects
@@ -35,6 +35,7 @@ It replaces the Part A text there. The only new rule is `reserved_ids` (decision
 5. The system checks that the graph has no loop.
 6. The loaded project replaces the project that was open.
 7. The system shows the graph and a load report (number of nodes, roots, skipped files).
+   If files were skipped, the list of skipped files (file name and reason) stays visible on the screen until another project is opened.
 
 ### Alternative flows
 - **A1 Switch project:** A project is already open and the researcher opens another one.
@@ -48,6 +49,7 @@ It replaces the Part A text there. The only new rule is `reserved_ids` (decision
 - **E3 Broken node file (B3):** Bad YAML, a missing required field, a wrong type, or an unknown
   `schema_version`. The file is skipped and listed in the load report. Other nodes still load.
   The file name still reserves its node id (for example `E003.md` reserves `E003`), so a new node never gets that id.
+  The researcher sees a message such as "E003.md was skipped: missing title" and can look at the list again at any time.
 - **E4 Same node id twice (B3):** The second file is skipped and reported. Its file name id is reserved too.
 - **E5 Missing parent (B4):** A `parent_id` points to a node that does not exist.
   That link is removed and reported. The node still loads.
@@ -200,7 +202,7 @@ else ok
     G --> S : graph
     S -> S : replace current repository and graph
     S --> UI : report
-    UI --> Researcher : draw Mermaid graph and show load report
+    UI --> Researcher : draw Mermaid graph, show load report and keep the skipped-files list visible
   end
 end
 @enduml
