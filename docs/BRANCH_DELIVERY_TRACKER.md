@@ -3,6 +3,7 @@
 **Branch:** `part-c` · **Integration base:** `main` at `6fbc66e` ·
 **Demo on the README:** 22 December 2026.
 **Snapshot:** 20 December 2026, before the team design review.
+**Review:** [Draft PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13).
 
 This branch contains an integration draft for review. The team's M1 checkpoint
 and the M2–M4 tags are recorded when their acceptance criteria are met. Owners
@@ -13,6 +14,7 @@ responsibilities from Phuc to Duy; confirm the final split at design review.
 
 | Output | Measure | Branch evidence | Status |
 |---|---|---|---|
+| Publish integration draft | One remote review PR | 1/1 draft PR, with the Part C and integration design commits available on `origin/part-c`. | Done |
 | Part designs | 5 part files, approved by their owners | 5/5 present. B is an integration copy of its existing shared work; E derives its sequence and test rows from UC-05 and needs owner review. | Review |
 | Requirements and CRC | 6 formal Use Cases and one card per domain class | 6/6 Use Cases, 7/7 CRC cards, and 11 traceability rows in `design/02_use_cases.md`, `design/03_crc_cards.md` and `docs/TRACEABILITY.md`. Stakeholder interview duration and Problem Brief sign-off still need evidence. | Review |
 | UML package | 1 Use Case, 1 Class, 1 State, and Sequence coverage for 6 Use Cases | 13/13 diagrams rendered locally: 3 overview/model diagrams and 10 Sequence Diagrams. A static check verified 59 domain method calls by class, name and argument count. | Verified locally |
