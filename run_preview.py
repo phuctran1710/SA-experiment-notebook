@@ -14,15 +14,16 @@ ROOT = Path(__file__).resolve().parent
 
 def prepare_workspace(workspace: Path) -> Path:
     workspace.mkdir(parents=True, exist_ok=True)
-    target = workspace / "image-classification"
-    if not target.exists():
-        staging = Path(mkdtemp(prefix="sample-", dir=workspace))
-        try:
-            copytree(ROOT / "sample_projects" / target.name, staging / target.name)
-            (staging / target.name).rename(target)
-        finally:
-            rmtree(staging)
-    return target
+    for name in ("image-classification", "resnet-baseline"):
+        target = workspace / name
+        if not target.exists():
+            staging = Path(mkdtemp(prefix="sample-", dir=workspace))
+            try:
+                copytree(ROOT / "sample_projects" / name, staging / name)
+                (staging / name).rename(target)
+            finally:
+                rmtree(staging)
+    return workspace / "image-classification"
 
 
 if __name__ == "__main__":

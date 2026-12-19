@@ -37,7 +37,7 @@ recorded by those nodes, and the IDs reserved by skipped files.
 
 | Does | Collaborators |
 |---|---|
-| Build the graph from loaded nodes, reconstruct `child_ids` from `parent_ids`, remove links to missing parents and report those removals. Find all roots and reject cycles on load (UC-01). | `ExperimentNode`, `LoadReport` |
+| Build the graph from loaded nodes, reconstruct `child_ids` from `parent_ids`, remove links to missing parents and report those removals. Identify the sole baseline; reject cycles or a multi-root project on load (UC-01). | `ExperimentNode`, `LoadReport` |
 | Look up selected nodes and raise `NodeNotFoundError` for an ID absent from the graph (UC-02, UC-03, UC-04, UC-05). List nodes for search (UC-06). | `ExperimentNode` |
 | Provide a working copy that detaches nodes and mutable values and preserves reserved IDs (UC-02, UC-03, UC-04). Allocate a new experiment ID that skips existing and reserved IDs (UC-02, UC-03). | `ExperimentNode`, `LoadReport` |
 | Validate node and parent IDs before adding a node or link. Raise `CycleDetectedError` when a proposed edge would create a cycle (UC-02, UC-03). | `ExperimentNode` |

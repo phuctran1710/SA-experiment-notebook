@@ -18,13 +18,13 @@ Class Diagram signatures, sequence and Test Plan. For Part B owner review.
 4. The repository saves the node. The service publishes the updated graph and returns the node to the UI.
 
 #### Main flow B - Branch one experiment
-1. Choose a parent in the open project. Enter a new title and any parameter overrides and optional metadata.
+1. Choose the parent and a title. The dropdown contains the parent?s parameter names; selecting one shows its inherited value. Add a custom name if needed.
 2. NotebookService resolves the parent in the active graph, validates the input and allocates an ID.
 3. The parent creates a PLANNED child with one parent ID and an independent copy of parameters with the overrides applied. Results are empty and the execution timestamp is null.
 4. The repository saves the child. The service publishes the updated graph with the new edge and returns the child.
 
 #### Alternative flows
-- **A1 Another baseline:** A project can contain multiple roots.
+- **A1 Project already has a baseline:** Select a parent and use the branch flow. A direct request to create a second baseline is rejected before saving.
 - **A2 No overrides:** The child inherits all parent parameter values.
 - **A3 Edit parameters:** Select a node and submit replacement rows. The service saves the change if the domain permits it.
 
@@ -41,7 +41,7 @@ Class Diagram signatures, sequence and Test Plan. For Part B owner review.
 
 #### Related
 - Rules: completed parameters are locked. Branch takes one parent. Merge belongs to UC-03.
-- Tests: TC-B01 to TC-B08.
+- Tests: TC-B01 to TC-B09.
 - Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
 
 ## 2. CRC Cards
@@ -134,3 +134,4 @@ end
 | TC-B06 | Handle save failure | Repository raises before committing the node write | Error returned; original graph and edge lists remain intact | publish graph after save |
 | TC-B07 | Keep branch parameters independent | Change a planned child after branching | Parent's parameters still have their original values | independent copy |
 | TC-B08 | Restore branch after reopening | Record, branch, and reopen with notes and LaTeX source | Child and parent IDs restored, child links rebuilt, metadata and notes preserved | |
+| TC-B09 | Reject a second baseline | Record the root of a project, then submit another root without a parent. | The operation raises InvalidExperimentInputError; the graph and files remain unchanged. | The single-root creation guard. |

@@ -13,7 +13,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-A03 | Open a folder that is not a project | Folder without `project.yaml`, while P1 is open | `ProjectNotFoundError`; P1 is still open | |
 | TC-A04 | Save and reload one node | Node with every field filled, LaTeX in notes, non-English text | Every field is the same after reload | |
 | TC-A05 | Links are rebuilt | E1→E2, E1→E3, (E2, E3)→E4 saved; reopen | E1 children = [E2, E3]; E4 parents = [E2, E3] | rebuilding `child_ids` |
-| TC-A06 | Several roots | Two baselines, each with one child | `roots()` returns both baselines | |
+| TC-A06 | Reject a project with two roots | Open a project with two independent baselines while a valid project is active. | The open is refused and the valid project remains active. | The single-root load guard. |
 | TC-A07 | Broken YAML file | One file with bad frontmatter | Other nodes load; the file is in `skipped_files` | |
 | TC-A08 | Missing parent | E5 has parent "E99" | E5 loads as a root; link is in `removed_links` | |
 | TC-A09 | Loop in files | E1 parent E2, E2 parent E1; P1 open before | `CycleDetectedError`; P1 is still open | **loop check on load** |
@@ -35,6 +35,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-B06 | Handle save failure | Repository raises before committing the node write | Error returned; original graph and edge lists remain intact | publish graph after save |
 | TC-B07 | Keep branch parameters independent | Change a planned child after branching | Parent's parameters still have their original values | independent copy |
 | TC-B08 | Restore branch after reopening | Record, branch, and reopen with notes and LaTeX source | Child and parent IDs restored, child links rebuilt, metadata and notes preserved | |
+| TC-B09 | Reject a second baseline | Record the root of a project, then submit another root without a parent. | The operation raises InvalidExperimentInputError; the graph and files remain unchanged. | The single-root creation guard. |
 
 ## Part C - Merge experiments (UC-03)
 
@@ -71,7 +72,9 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-D10 | Filter by notes keyword | E001 notes contain `CNN model`; E002 notes contain `Baseline`; search for `cnn` | Only E001 matches | Case-insensitive notes search |
 | TC-D11 | Combine filters | E001 is COMPLETED with CNN in notes, E002 is COMPLETED without CNN, E003 is IN_PROGRESS with CNN | Filtering by COMPLETED and CNN returns only E001 | All active filters must match |
 | TC-D12 | Abandon a planned experiment | Abandon a PLANNED node with empty results and unset `executed_at` | Status becomes ABANDONED; results stay empty and `executed_at` stays unset | |
-| TC-D13 | Replace an existing metric | Record `accuracy = 0.98` on an IN_PROGRESS node with `accuracy = 0.95` | `results["accuracy"]` becomes `0.98`; status stays IN_PROGRESS | |
+| TC-D13 | Replace an existing metric | Record accuracy again on the same IN_PROGRESS node | The new metric replaces the previous value; status is unchanged | |
+| TC-D14 | Reject invalid metric data | Start an experiment and try to record an empty metric name or a non-finite/non-numeric value. | InvalidMetricError is raised and the metrics remain unchanged. | Metric input validation. |
+| TC-D15 | Reject invalid search criteria | Search with a minimum above its maximum or a threshold without a metric name. | InvalidSearchCriteriaError is raised and the graph remains unchanged. | Search criteria validation. |
 
 ## Part E - Explore lineage (UC-05; draft for owner review)
 
@@ -79,7 +82,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 |---|---|---|---|---|
 | TC-E01 | Inspect a merged node | E001 is a parent of E002 and E003. E002 and E003 are the parents of E004. Inspect E004. | The first distance level contains E002 and E003. E001 is returned once at the next level. E004 has no descendants. | Ancestor traversal or deduplication. |
 | TC-E02 | Inspect a root with a shared descendant | Use the same graph and inspect E001. | The ancestors list is empty. E002 and E003 are the nearest descendants and E004 appears once at the next level. | Descendant traversal or deduplication. |
-| TC-E03 | Inspect a node in a separate tree | Add E005 as a root and E006 as its child. Inspect E005. | The ancestors list is empty and the descendants list contains E006. The other root's tree is absent from the result. | Traversing only connected lineage. |
+| TC-E03 | Isolate lineage between projects | Open the CNN project, then switch to the separate ResNet project where E005 is the root and E006 its child. | E005 is unavailable in CNN. In ResNet E005 has no ancestors and E006 is its only descendant; CNN nodes are unavailable. | Restricting lineage to the active project. |
 | TC-E04 | Reject an unknown node | Open a project and request lineage for an ID absent from it. | `NodeNotFoundError` is raised. | Active-graph lookup. |
 | TC-E05 | Keep lineage read-only and stable on reopen | Save the merged graph, snapshot node and file contents, inspect E004, then reopen and inspect E004 again. | Both requests return the same lineage. Inspecting the node leaves graph and file contents as they were. | Read-only behavior or reconstruction of links. |
 | TC-E06 | Include a non-completed lineage node | E005 is `IN_PROGRESS` and E006 is its `ABANDONED` child. Inspect E005. | E006 is still returned as its descendant. | Including non-completed nodes in lineage traversal. |

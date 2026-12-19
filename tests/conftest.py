@@ -8,6 +8,7 @@ import pytest
 from src.domain.service import NotebookService
 
 DEMO = Path(__file__).resolve().parents[1] / "sample_projects" / "image-classification"
+RESNET_DEMO = DEMO.parent / "resnet-baseline"
 
 
 @pytest.fixture
@@ -24,3 +25,10 @@ def sample(tmp_path):
     service = NotebookService()
     service.open_project(path)
     return service, path
+
+
+@pytest.fixture
+def resnet_project(tmp_path):
+    path = tmp_path / "resnet"
+    copytree(RESNET_DEMO, path)
+    return path

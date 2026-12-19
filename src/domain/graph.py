@@ -45,7 +45,11 @@ class ExperimentGraph:
                     parent.child_ids.append(node.node_id)
             node.parent_ids = valid_parents
         graph._check_no_cycle()
-        report.roots[:] = [node.node_id for node in graph.roots()]
+        roots = graph.roots()
+        if len(roots) > 1:
+            root_ids = ", ".join(node.node_id for node in roots)
+            raise InvalidExperimentInputError(f"A project can have only one baseline. Found roots: {root_ids}.")
+        report.roots[:] = [node.node_id for node in roots]
         return graph
 
     def get(self, node_id: str) -> ExperimentNode:
@@ -59,7 +63,7 @@ class ExperimentGraph:
         return [self._nodes[node_id] for node_id in sorted(self._nodes)]
 
     def roots(self) -> list[ExperimentNode]:
-        """UC-01/UC-05: Return experiments with no parents."""
+        """UC-01/UC-05: Return the project's baseline, if initialized."""
         return [node for node in self.all_nodes() if not node.parent_ids]
 
     def add_edge(self, parent_id: str, child_id: str) -> None:
@@ -114,6 +118,8 @@ class ExperimentGraph:
             raise CycleDetectedError(f"{node.node_id} cannot be its own parent.")
         if node.child_ids or len(set(node.parent_ids)) != len(node.parent_ids):
             raise InvalidExperimentInputError("A new node requires distinct parents and no children.")
+        if self._nodes and not node.parent_ids:
+            raise InvalidExperimentInputError("This project already has a baseline. Branch an existing experiment.")
         parents = [self.get(parent_id) for parent_id in node.parent_ids]
         self._nodes[node.node_id] = node
         for parent in parents:

@@ -54,7 +54,7 @@ Researcher --> UC06
 3. The system reads every file in `nodes/` (YAML frontmatter + notes).
 4. The system rebuilds the graph: it connects each node to its `parent_ids`,
    rebuilds `child_ids`, and finds the roots (nodes with no parent).
-5. The system checks that the graph has no loop.
+5. The system checks that the graph has no loop and that a non-empty project has exactly one root.
 6. The loaded project replaces the project that was open.
 7. The system shows the graph and a load report (number of nodes, roots, skipped files).
    If files were skipped, the list of skipped files (file name and reason) stays visible on the screen until another project is opened.
@@ -62,7 +62,6 @@ Researcher --> UC06
 ### Alternative flows
 - **A1 Switch project:** A project is already open and the researcher opens another one.
   Main flow B runs. Nothing is lost, because every change was already saved (AS-10).
-- **A2 Several roots:** In step B4 more than one root is found. All trees are shown in one graph.
 - **A3 Empty project:** There are no node files. An empty graph is shown. This is not an error.
 
 ### Exception flows
@@ -77,6 +76,7 @@ Researcher --> UC06
   That link is removed and reported. The node still loads.
 - **E6 Loop in files (B5):** Hand-edited files make a loop. The system shows `CycleDetectedError`.
   Nothing is replaced. The old project stays open.
+- **E7 More than one root (B5):** Reject the project and report the root IDs. The previous project stays open.
 
 ### Postconditions
 - Exactly one project is open, and the graph in memory matches the files on disk.
@@ -96,19 +96,19 @@ Researcher --> UC06
 - **Trigger:** The researcher selects *Record Experiment* or *Branch Experiment*.
 
 ### Main flow A - Record a baseline
-1. Enter a title, parameter rows, and any optional author, code file, equation, expected outcome or Markdown notes. The form previews LaTeX.
+1. Enter a title and any optional metadata or Markdown notes. Select parameter names from the baseline dropdown or add a custom name. The form previews LaTeX.
 2. The UI sends the fields and rows to NotebookService. The service validates them and allocates a project-local ID.
 3. The service prepares a PLANNED root with empty parent IDs and results and a null execution timestamp.
 4. The repository saves the node. The service publishes the updated graph and returns the node to the UI.
 
 ### Main flow B - Branch one experiment
-1. Choose a parent in the open project. Enter a new title and any parameter overrides and optional metadata.
+1. Choose a parent in the open project and enter a title. The parameter dropdown offers the selected parent?s names and shows their inherited values when selected. Add a custom name if needed.
 2. NotebookService resolves the parent in the active graph, validates the input and allocates an ID.
 3. The parent creates a PLANNED child with one parent ID and an independent copy of parameters with the overrides applied. Results are empty and the execution timestamp is null.
 4. The repository saves the child. The service publishes the updated graph with the new edge and returns the child.
 
 ### Alternative flows
-- **A1 Another baseline:** A project can contain multiple roots.
+- **A1 Project already has a baseline:** Select a parent and use the branch flow. A direct request to create a second baseline is rejected before saving.
 - **A2 No overrides:** The child inherits all parent parameter values.
 - **A3 Edit parameters:** Select a node and submit replacement rows. The service saves the change if the domain permits it.
 
@@ -125,7 +125,7 @@ Researcher --> UC06
 
 ### Related
 - Rules: completed parameters are locked. Branch takes one parent. Merge belongs to UC-03.
-- Tests: TC-B01 to TC-B08.
+- Tests: TC-B01 to TC-B09.
 - Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
 
 ---
@@ -272,8 +272,7 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 - **A2 X is a leaf (step 5):** X has no children. The descendant list is empty.
 - **A3 X has several parents (step 4):** X was made by a merge (UC-03). All parent lines are shown.
   A shared ancestor (for example E001 in E004 -> E002 -> E001 and E004 -> E003 -> E001) is listed once.
-- **A4 X is in a second tree (step 4):** The project has several roots (AS-3). Only the tree
-  that X belongs to is highlighted; the other trees are dimmed.
+- **A4 Switch project:** Inspect lineage in the newly opened project. Experiments in other projects stay outside the current graph.
 - **A5 ABANDONED or PLANNED nodes in the lineage (step 7):** They are shown like the others,
   with their status color. History is never hidden (AS-2).
 - **A6 Pick another node:** The researcher clicks node Y. The flow starts again from step 2

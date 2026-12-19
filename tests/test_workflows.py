@@ -34,7 +34,12 @@ def branch(service, parent_id, **overrides):
 
 
 def completed(service, title="Completed experiment", parameters=None):
-    node = record(service, title, parameters)
+    roots = service.current_graph().roots()
+    if roots:
+        node = service.branch_experiment(roots[0].node_id, title, [], "", "", "", "", "")
+        node = service.update_experiment_parameters(node.node_id, list((parameters or {}).items()))
+    else:
+        node = record(service, title, parameters)
     service.start_experiment(node.node_id)
     service.record_metric(node.node_id, "accuracy", .9)
     return service.complete_experiment(node.node_id)
@@ -97,16 +102,32 @@ def test_tc_a05_restore_links(sample):
     assert graph.get("E004").parent_ids == PARENTS
 
 
-def test_tc_a06_multiple_roots(sample):
-    service, _ = sample
-    assert [node.node_id for node in service.current_graph().roots()] == ["E001", "E005"]
+def test_tc_a06_reject_multiple_roots_on_open(sample):
+    service, project = sample
+    before = graph_snapshot(service)
+    legacy = NodeStorageRepository.create_project(project.parent, "legacy").project_dir
+    put_node(legacy, "E001")
+    put_node(legacy, "E002")
+    with pytest.raises(InvalidExperimentInputError, match="only one baseline"):
+        service.open_project(legacy)
+    assert graph_snapshot(service) == before
+
+
+def test_tc_b09_second_baseline_rejected_without_writes(notebook):
+    service, project = notebook
+    root = record(service)
+    before = graph_snapshot(service), file_snapshot(project)
+    with pytest.raises(InvalidExperimentInputError, match="already has a baseline"):
+        record(service, title="Second baseline")
+    assert (graph_snapshot(service), file_snapshot(project)) == before
+    assert [node.node_id for node in service.current_graph().roots()] == [root.node_id]
 
 
 def test_tc_a07_skip_broken_yaml(sample):
     service, project = sample
     (project / "nodes" / "E019.md").write_text("---\na: [\n---\n", encoding="utf-8")
     report = service.open_project(project)
-    assert len(report.loaded) == 6
+    assert len(report.loaded) == 4
     assert report.skipped_files[0][0] == "E019.md"
 
 
@@ -171,13 +192,13 @@ def test_tc_a13_unknown_node_version(notebook):
 
 def test_tc_a14_reserve_id_of_skipped_file(notebook):
     service, project = notebook
-    record(service)
-    record(service)
+    root = record(service)
+    branch(service, root.node_id)
     broken = project / "nodes" / "E003.md"
     broken.write_bytes(b"broken data")
     report = service.open_project(project)
     assert report.reserved_ids == ["E003"]
-    assert record(service).node_id == "E004"
+    assert branch(service, root.node_id).node_id == "E004"
     assert broken.read_bytes() == b"broken data"
 
 
@@ -345,9 +366,14 @@ def test_tc_c10_merge_save_error_is_atomic(sample, monkeypatch):
     assert (graph_snapshot(service), file_snapshot(project)) == before
 
 
-@pytest.mark.parametrize("parent", ["E004", "E005", "E006"])
-def test_tc_c11_parent_must_be_completed(sample, parent):
+@pytest.mark.parametrize("status", [PLANNED, RUNNING, ABANDONED])
+def test_tc_c11_parent_must_be_completed(sample, status):
     service, project = sample
+    parent = branch(service, "E001").node_id
+    if status == RUNNING:
+        service.start_experiment(parent)
+    elif status == ABANDONED:
+        service.abandon_experiment(parent)
     before = graph_snapshot(service), file_snapshot(project)
     revision, *_ = service.preview_merge(PARENTS)
     operations = [
@@ -366,8 +392,9 @@ def test_tc_c12_reject_stale_project_revision(sample, switch_back):
     service, project = sample
     revision, *_ = service.preview_merge(PARENTS)
     other = NodeStorageRepository.create_project(project.parent, "other").project_dir
+    put_node(other, "E001", status=DONE, results={"score": 1.0})
     for parent in PARENTS:
-        put_node(other, parent, status=DONE, results={"score": 1.0})
+        put_node(other, parent, parents=["E001"], status=DONE, results={"score": 1.0})
     service.open_project(other)
     if switch_back:
         service.open_project(project)
@@ -441,9 +468,10 @@ def test_tc_d06_final_states_cannot_start(notebook):
     abandoned = service.abandon_experiment(record(service).node_id)
     done = completed(service)
     for node in (abandoned, done):
+        before = deepcopy(service.current_graph().get(node.node_id))
         with pytest.raises(InvalidStateTransitionError):
             service.start_experiment(node.node_id)
-        assert service.current_graph().get(node.node_id) == node
+        assert service.current_graph().get(node.node_id) == before
 
 
 def test_tc_d07_filter_status(sample):
@@ -454,7 +482,7 @@ def test_tc_d07_filter_status(sample):
 def test_tc_d08_numeric_range_includes_endpoint(notebook):
     service, _ = notebook
     first = record(service, parameters={"learning_rate": .01})
-    record(service, parameters={"learning_rate": .1})
+    branch(service, first.node_id, learning_rate=.1)
     assert [node.node_id for node in service.search_experiments(parameter_name="learning_rate", min_value=.001, max_value=.01)] == [first.node_id]
 
 
@@ -462,14 +490,14 @@ def test_tc_d09_filter_metric_threshold(notebook):
     service, _ = notebook
     node = service.start_experiment(record(service).node_id)
     service.record_metric(node.node_id, "accuracy", .95)
-    record(service)
+    branch(service, node.node_id)
     assert [item.node_id for item in service.search_experiments(metric_name="accuracy", threshold=.95)] == [node.node_id]
 
 
 def test_tc_d10_keyword_is_case_insensitive(notebook):
     service, _ = notebook
     first = record(service, notes="Train a CNN model")
-    record(service, notes="Baseline")
+    service.branch_experiment(first.node_id, "Variant", [], "", "", "", "", "Baseline")
     assert [node.node_id for node in service.search_experiments(keyword="cnn")] == [first.node_id]
 
 
@@ -492,7 +520,7 @@ def test_tc_d13_update_metric(notebook):
     assert service.record_metric(node.node_id, "accuracy", .98).results == {"accuracy": .98}
 
 
-def test_invalid_range_and_missing_filter_name(sample):
+def test_tc_d15_invalid_range_and_missing_filter_name(sample):
     service, _ = sample
     with pytest.raises(InvalidSearchCriteriaError):
         service.search_experiments(parameter_name="lr", min_value=1, max_value=0)
@@ -500,7 +528,7 @@ def test_invalid_range_and_missing_filter_name(sample):
         service.search_experiments(threshold=.95)
 
 
-def test_invalid_metric_name_and_value(notebook):
+def test_tc_d14_invalid_metric_name_and_value(notebook):
     service, _ = notebook
     node = service.start_experiment(record(service).node_id)
     for name, value in [("", 1), ("accuracy", float("nan")), ("accuracy", True)]:
@@ -519,9 +547,14 @@ def test_tc_e02_shared_descendant_reported_once(sample):
     assert service.get_lineage("E001") == Lineage("E001", [], ["E002", "E003", "E004"])
 
 
-def test_tc_e03_unrelated_tree_excluded(sample):
+def test_tc_e03_lineage_excludes_other_projects(sample, resnet_project):
     service, _ = sample
+    with pytest.raises(NodeNotFoundError):
+        service.get_lineage("E005")
+    service.open_project(resnet_project)
     assert service.get_lineage("E005") == Lineage("E005", [], ["E006"])
+    with pytest.raises(NodeNotFoundError):
+        service.get_lineage("E001")
 
 
 def test_tc_e04_unknown_lineage_node(sample):
@@ -539,7 +572,8 @@ def test_tc_e05_lineage_is_read_only_and_reopens(sample):
     assert service.get_lineage("E004") == lineage
 
 
-def test_tc_e06_abandoned_node_participates_in_lineage(sample):
-    service, _ = sample
+def test_tc_e06_abandoned_node_participates_in_lineage(resnet_project):
+    service = NotebookService()
+    service.open_project(resnet_project)
     assert service.current_graph().get("E006").status == ABANDONED
     assert "E006" in service.get_lineage("E005").descendant_ids

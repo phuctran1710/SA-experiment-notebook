@@ -69,7 +69,7 @@ sample already contains E004; a live merge must create a separate node.
 
 | Case | Success demonstration | Rejection or edge case |
 |---|---|---|
-| UC-01 | Open a project, verify multiple roots and reconstructed links, then switch projects. | Open an invalid folder and show that the active project survives. Demonstrate the cycle-on-load guard with a separate test fixture. |
+| UC-01 | Open the CNN and ResNet projects separately and verify a single baseline and reconstructed links in each. | Open an invalid folder and show that the active project survives. Demonstrate the cycle-on-load guard with a separate test fixture. |
 | UC-02 | Record a baseline and branch a completed experiment with an override. | Reject direct editing of parameters on a completed node. |
 | UC-03 | Merge E002 and E003 with `lr` from E002 and `epochs` from E003. Show the new `PLANNED` node and both parent links after reopen. | Confirm with `epochs` unresolved, then resolve it. Show preview invalidation after switching projects and the live-edge cycle guard from its test. |
 | UC-04 | Start a planned experiment, record a metric, then complete it. | Reject completion without a metric; show the node still `IN_PROGRESS`. |

@@ -237,7 +237,9 @@ end
 | TC-D10 | Filter by notes keyword | E001 notes contain `CNN model`; E002 notes contain `Baseline`; search for `cnn` | Only E001 matches | Case-insensitive notes search |
 | TC-D11 | Combine filters | E001 is COMPLETED with CNN in notes, E002 is COMPLETED without CNN, E003 is IN_PROGRESS with CNN | Filtering by COMPLETED and CNN returns only E001 | All active filters must match |
 | TC-D12 | Abandon a planned experiment | Abandon a PLANNED node with empty results and unset `executed_at` | Status becomes ABANDONED; results stay empty and `executed_at` stays unset | |
-| TC-D13 | Replace an existing metric | Record `accuracy = 0.98` on an IN_PROGRESS node with `accuracy = 0.95` | `results["accuracy"]` becomes `0.98`; status stays IN_PROGRESS | |
+| TC-D13 | Replace an existing metric | Record accuracy again on the same IN_PROGRESS node | The new metric replaces the previous value; status is unchanged | |
+| TC-D14 | Reject invalid metric data | Start an experiment and try to record an empty metric name or a non-finite/non-numeric value. | InvalidMetricError is raised and the metrics remain unchanged. | Metric input validation. |
+| TC-D15 | Reject invalid search criteria | Search with a minimum above its maximum or a threshold without a metric name. | InvalidSearchCriteriaError is raised and the graph remains unchanged. | Search criteria validation. |
 
 ## State Diagram
 

@@ -19,6 +19,7 @@ STATUS_STYLE = {
     NodeStatus.COMPLETED: ("Completed", "#dff7f0", "#45a996", "#145f54"),
     NodeStatus.ABANDONED: ("Abandoned", "#edf0f6", "#9aa5ba", "#515e74"),
 }
+BASELINE_PARAMETERS = ("lr", "epochs", "batch_size", "model", "dropout", "optimizer", "weight_decay", "seed")
 
 
 def _display_value(value: Any) -> str:
@@ -36,7 +37,7 @@ def _input_value(raw: str) -> Any:
 
 
 def _mermaid(nodes: list[ExperimentNode], selected: str | None, near: set[str]) -> str:
-    lines = ["flowchart LR"]
+    lines = ["flowchart TB"]
     for node in nodes:
         title = escape(" ".join(node.title.split())[:36], quote=True)
         lines.append(f'  {node.node_id}["{node.node_id}<br/>{title}"]:::{node.status.value.lower()}')
@@ -75,15 +76,29 @@ def _success(message: str) -> None:
     ui.notify(message, type="positive", position="top-right", timeout=3200)
 
 
-def _parameter_editor(initial: dict[str, Any] | None = None) -> Callable[[], list[tuple[str, Any]]]:
+def _parameter_editor(
+    options: list[str],
+    initial: dict[str, Any] | None = None,
+    inherited: dict[str, Any] | None = None,
+) -> Callable[[], list[tuple[str, Any]]]:
+    keys = list(dict.fromkeys(options))
     entries: list[tuple[Any, Any, Any]] = []
     rows = ui.column().classes("w-full gap-2")
 
+    def format_input(value: Any) -> str:
+        return json.dumps(value, ensure_ascii=False)
+
     def add_row(key: str = "", value: str = "") -> None:
         with rows, ui.element("div").classes("parameter-row") as element:
-            key_input = ui.input("Parameter", value=key).props("outlined dense")
+            key_input = ui.select(keys, label="Parameter", value=key or None, with_input=True).props("outlined dense")
             value_input = ui.input("Value", value=value).props("outlined dense")
             entry = key_input, value_input, element
+
+            def apply_inherited_value(event: Any) -> None:
+                if inherited is not None and event.value in inherited:
+                    value_input.set_value(format_input(inherited[event.value]))
+
+            key_input.on_value_change(apply_inherited_value)
 
             def remove_row() -> None:
                 entries.remove(entry)
@@ -93,17 +108,44 @@ def _parameter_editor(initial: dict[str, Any] | None = None) -> Callable[[], lis
             entries.append(entry)
 
     for key, value in (initial or {}).items():
-        add_row(key, json.dumps(value, ensure_ascii=False) if isinstance(value, str) else _display_value(value))
+        add_row(key, format_input(value))
     if not entries:
         add_row()
-    ui.button("Add parameter", icon="add", on_click=add_row).props("flat dense no-caps color=primary")
-    ui.label("Enter text, a number, or a JSON value.").classes("caption")
+
+    with ui.row().classes("w-full items-center gap-2"):
+        ui.button("Add parameter row", icon="add", on_click=add_row).props("flat dense no-caps color=primary")
+    with ui.element("div").classes("add-parameter-row"):
+        new_name = ui.input("New parameter name").props("outlined dense")
+
+        def add_option() -> None:
+            proposed = (new_name.value or "").strip()
+            if not proposed:
+                _failure(ValueError("Enter a name for the new parameter."))
+                return
+            key = next((option for option in keys if option.casefold() == proposed.casefold()), proposed)
+            if any(selector.value == key for selector, _, _ in entries):
+                _failure(ValueError(f"Parameter {key} already has a row."))
+                return
+            if key not in keys:
+                keys.append(key)
+                for selector, _, _ in entries:
+                    selector.set_options(keys, value=selector.value)
+            unused = next(((selector, value) for selector, value, _ in entries if selector.value is None and not value.value), None)
+            if unused is None:
+                add_row(key, format_input(inherited[key]) if inherited is not None and key in inherited else "")
+            else:
+                unused[0].set_value(key)
+            new_name.set_value("")
+
+        new_name.on("keydown.enter", add_option)
+        ui.button("Add new parameter", icon="add_circle_outline", on_click=add_option).props("outline dense no-caps")
+    ui.label("Select a name, then enter text, a number, or a JSON value.").classes("caption")
 
     def read_rows() -> list[tuple[str, Any]]:
         return [
-            (name.value, _input_value(value.value))
+            (name.value or "", _input_value(value.value))
             for name, value, _ in entries
-            if name.value.strip() or value.value.strip()
+            if name.value is not None or value.value.strip()
         ]
 
     return read_rows
@@ -153,9 +195,13 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
                     ui.label(f"Workspace: {workspace}").classes("caption")
                 else:
                     entry = ui.input("Project path", value=str(active_path)).props("outlined").classes("w-full")
-                    ui.button(
-                        "Use sample path", on_click=lambda: entry.set_value(str(sample)),
-                    ).props("flat no-caps dense color=primary")
+                    with ui.row().classes("gap-2"):
+                        ui.button(
+                            "Use sample path", on_click=lambda: entry.set_value(str(sample)),
+                        ).props("flat no-caps dense color=primary")
+                        ui.button(
+                            "Use ResNet sample", on_click=lambda: entry.set_value(str(workspace / "resnet-baseline")),
+                        ).props("flat no-caps dense color=primary")
 
                 def activate() -> None:
                     nonlocal active_path, selected_id, filters, report
@@ -189,10 +235,17 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
 
         def edit_experiment(mode: str, source: ExperimentNode | None = None) -> None:
             titles = {"record": "New experiment", "branch": "Branch experiment", "edit": "Edit parameters"}
+            existing = {node.node_id: node for node in service.search_experiments()} if mode == "record" else {}
+            selected_parent = None
             with ui.dialog() as dialog, ui.card().classes("modal-card gap-3"):
                 ui.label(titles[mode]).classes("inspector-title")
                 if source is not None:
                     ui.label(f"{source.node_id} · {source.title}").classes("caption")
+                if existing:
+                    selected_parent = ui.select(
+                        {key: f"{key} · {node.title}" for key, node in existing.items()},
+                        label="Parent experiment", value=selected_id if selected_id in existing else next(iter(existing)),
+                    ).props("outlined dense").classes("w-full")
                 if mode != "edit":
                     fields = {
                         "title": ui.input("Experiment title", value=f"{source.title} — variant" if source else "")
@@ -211,19 +264,39 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
 
                     fields["equation"].on_value_change(show_equation)
                     fields["notes"] = ui.textarea("Markdown notes").props("outlined autogrow").classes("w-full")
-                ui.label("Overrides" if mode == "branch" else "Parameters").classes("section-title")
-                parameters = _parameter_editor(source.parameters if mode == "edit" and source else None)
+
+                def read_parameters() -> list[tuple[str, Any]]:
+                    return []
+
+                @ui.refreshable
+                def parameter_fields() -> None:
+                    nonlocal read_parameters
+                    parent = existing.get(selected_parent.value) if selected_parent is not None else source
+                    if parent is not None and mode != "edit":
+                        ui.label("Parameter overrides").classes("section-title")
+                        ui.label(f"Parameters from {parent.node_id} are inherited. Select a name to override its value.").classes("caption")
+                        read_parameters = _parameter_editor(list(parent.parameters), inherited=parent.parameters)
+                    else:
+                        ui.label("Parameters").classes("section-title")
+                        initial = source.parameters if source is not None else None
+                        read_parameters = _parameter_editor(list(initial) if initial else list(BASELINE_PARAMETERS), initial)
+
+                parameter_fields()
+                if selected_parent is not None:
+                    selected_parent.on_value_change(lambda: parameter_fields.refresh())
 
                 def save_experiment() -> None:
                     try:
                         if mode == "edit" and source:
-                            node = service.update_experiment_parameters(source.node_id, parameters())
+                            node = service.update_experiment_parameters(source.node_id, read_parameters())
                         else:
                             values = {key: field.value for key, field in fields.items()}
-                            if mode == "branch" and source:
-                                node = service.branch_experiment(source.node_id, override_rows=parameters(), **values)
+                            if selected_parent is not None:
+                                node = service.branch_experiment(selected_parent.value, override_rows=read_parameters(), **values)
+                            elif mode == "branch" and source:
+                                node = service.branch_experiment(source.node_id, override_rows=read_parameters(), **values)
                             else:
-                                node = service.record_experiment(parameter_rows=parameters(), **values)
+                                node = service.record_experiment(parameter_rows=read_parameters(), **values)
                     except (ValueError, OSError) as error:
                         _failure(error)
                         return
@@ -353,10 +426,10 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
                         ui.label(service.current_graph().project_name).classes("project-name")
                 with ui.column().classes("gap-0 w-full"):
                     ui.button("New project", icon="create_new_folder", on_click=lambda: project_dialog(True)).props(
-                        "flat no-caps"
+                        "flat no-caps color=white"
                     ).classes("side-button w-full")
                     ui.button("Open project", icon="folder_open", on_click=lambda: project_dialog(False)).props(
-                        "flat no-caps"
+                        "flat no-caps color=white"
                     ).classes("side-button w-full")
                 ui.element("div").classes("side-divider")
                 with ui.column().classes("w-full gap-2"):
@@ -397,7 +470,7 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
                     keyword.on("keydown.enter", apply_filters)
                     with ui.row().classes("w-full gap-2"):
                         ui.button("Apply", icon="filter_alt", on_click=apply_filters).props("unelevated no-caps").classes("filter-button")
-                        ui.button("Clear", on_click=clear_filters).props("flat no-caps").classes("side-button")
+                        ui.button("Clear", on_click=clear_filters).props("flat no-caps color=white").classes("side-button")
 
         @ui.refreshable
         def workspace_view() -> None:
@@ -412,7 +485,10 @@ def run(workspace: Path, sample: Path, port: int = 8088) -> None:
                 with ui.element("div").classes("page-heading"):
                     with ui.column().classes("gap-1"):
                         ui.label(service.current_graph().project_name).classes("page-title")
-                        ui.label(f"{len(nodes)} experiments · {sum(not n.parent_ids for n in nodes)} baselines").classes("caption")
+                        baseline_count = sum(not node.parent_ids for node in nodes)
+                        experiment_label = "experiment" if len(nodes) == 1 else "experiments"
+                        baseline_label = "baseline" if baseline_count == 1 else "baselines"
+                        ui.label(f"{len(nodes)} {experiment_label} · {baseline_count} {baseline_label}").classes("caption")
                     with ui.row().classes("items-center gap-2"):
                         ui.button("Merge experiments", icon="merge", on_click=merge_experiments).props("outline no-caps")
                         ui.button("New experiment", icon="add", on_click=lambda: edit_experiment("record")).props("unelevated no-caps")

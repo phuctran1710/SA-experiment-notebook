@@ -101,3 +101,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - How I checked it: Ran all 62 collected pytest cases, mapped all 55 planned IDs, exercised the six Use Cases through a real browser on a temporary workspace, and verified all five mutation failure-and-restoration pairs.
 - Preview-specific choices: Used `latex2mathml` for NiceGUI's LaTeX rendering and advanced the project revision after every successful project activation, including creation.
 - Milestone handoff: Formal OpenCode Plan audit, team M2–M4 tags and the live stakeholder demo remain separate from this functional preview.
+
+### 2026-12-20 - Anh (Part C) - Codex - Single-root preview
+- Goal: Apply one baseline per project, render the DAG top to bottom, and offer inherited parameter names with explicit custom-key creation.
+- Decisions from Anh: A project gets one root; the parameter dropdown in a child takes its options from the selected parent.
+- Data migration: Split E005 and E006 into the ResNet sample project and kept E004 unchanged. Backed up the active sample before moving any node files.
+- Verification: 63 pytest cases passed and cover 58 Test Case IDs. Browser checks exercised all six Use Cases plus the vertical graph, parameter dropdown, and inheritance of new custom keys. Seven isolated mutation runs failed with a guard removed and passed after restoration.
+- Course handoff: The single-baseline revision is implemented and documented in the local preview for team review before integration into the submission branch.
