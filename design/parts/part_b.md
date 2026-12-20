@@ -32,7 +32,7 @@ Class Diagram signatures, sequence and Test Plan. For Part B owner review.
 - **E1 No project:** Show an error before processing a change.
 - **E2 Parent or edit target unavailable:** Show `NodeNotFoundError`.
 - **E3 Invalid input:** Reject blank title, blank or duplicate trimmed parameter names or invalid values. Validate duplicates before converting rows to a dictionary.
-- **E4 Completed parameters:** Reject a direct edit with `ParametersLockedError`. The researcher can branch to try a different setup.
+- **E4 Completed or abandoned parameters:** Reject a direct edit of a COMPLETED or ABANDONED node with `ParametersLockedError`. The researcher can branch to try a different setup.
 - **E5 Save fails:** Report the error and retain the previous active graph.
 
 #### Postconditions
@@ -40,8 +40,8 @@ Class Diagram signatures, sequence and Test Plan. For Part B owner review.
 - Branching preserves the parent's parameter values, results and status.
 
 #### Related
-- Rules: completed parameters are locked. Branch takes one parent. Merge belongs to UC-03.
-- Tests: TC-B01 to TC-B09.
+- Rules: parameters of COMPLETED and ABANDONED nodes are locked. Branch takes one parent. Merge belongs to UC-03.
+- Tests: TC-B01 to TC-B10.
 - Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
 
 ## 2. CRC Cards
@@ -54,7 +54,7 @@ Class Diagram signatures, sequence and Test Plan. For Part B owner review.
 ## 3. Methods and Exceptions
 
 - `ExperimentNode.branch_child(node_id: str, title: str, overrides: dict[str, Any], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode`
-- `ExperimentNode.update_parameters(parameters: dict[str, Any]) -> None`
+- `ExperimentNode.update_parameters(parameters: dict[str, Any]) -> None` (raises `ParametersLockedError` when the node is COMPLETED or ABANDONED)
 - `ExperimentGraph.copy_for_update() -> ExperimentGraph`
 - `ExperimentGraph.next_node_id() -> str`
 - `ExperimentGraph.add_node(node: ExperimentNode) -> None`
@@ -102,7 +102,13 @@ group Prepare change (abort on any error)
       S -> N : branch_child(node_id, title, overrides, author, code_file, equation, expected_outcome, notes)
       N --> S : planned child
     else record
-      note over S : Prepare a planned root with the allocated ID
+      S -> G : roots()
+      alt the project already has a baseline
+        G --> S : existing root
+        note over S : Reject with InvalidExperimentInputError (single-root rule)
+      else no baseline yet
+        note over S : Prepare a planned root with the allocated ID
+      end
     end
     S -> G : add_node(node)
   end
@@ -135,3 +141,4 @@ end
 | TC-B07 | Keep branch parameters independent | Change a planned child after branching | Parent's parameters still have their original values | independent copy |
 | TC-B08 | Restore branch after reopening | Record, branch, and reopen with notes and LaTeX source | Child and parent IDs restored, child links rebuilt, metadata and notes preserved | |
 | TC-B09 | Reject a second baseline | Record the root of a project, then submit another root without a parent. | The operation raises InvalidExperimentInputError; the graph and files remain unchanged. | The single-root creation guard. |
+| TC-B10 | Lock abandoned parameters | Call parameter edit on an ABANDONED node | ParametersLockedError; in-memory parameters and file unchanged | **ABANDONED parameter guard** |

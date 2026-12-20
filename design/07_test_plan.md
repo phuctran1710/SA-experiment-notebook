@@ -36,6 +36,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-B07 | Keep branch parameters independent | Change a planned child after branching | Parent's parameters still have their original values | independent copy |
 | TC-B08 | Restore branch after reopening | Record, branch, and reopen with notes and LaTeX source | Child and parent IDs restored, child links rebuilt, metadata and notes preserved | |
 | TC-B09 | Reject a second baseline | Record the root of a project, then submit another root without a parent. | The operation raises InvalidExperimentInputError; the graph and files remain unchanged. | The single-root creation guard. |
+| TC-B10 | Lock abandoned parameters | Call parameter edit on an ABANDONED node | ParametersLockedError; in-memory parameters and file unchanged | **ABANDONED parameter guard** |
 
 ## Part C - Merge experiments (UC-03)
 
