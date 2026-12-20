@@ -8,7 +8,8 @@ Phuc checks this board after each step and messages the people who have not tick
 Done when all five `design/parts/part_x.md` files are on `main`.
 
 - [x] Phuc - `design/parts/part_a.md` (UC-01, CRC, methods, sequence, TC-A01 to A14, decisions D1-D4)
-- [ ] Hoang - `design/parts/part_b.md` (move UC-02 and the rest into your own file; make `next_node_id` skip `reserved_ids`)
+- [x] Phuc (for Hoang) - `design/parts/part_b.md` final (baseline check, ABANDONED lock, TC-B10, `next_node_id` skips `reserved_ids`)
+- [ ] Hoang - read `design/parts/part_b.md` and comment if anything is wrong
 - [x] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, tests) in PR #13
 - [x] Anh - split PR #13: design and docs to `main`, code stays on `part-c`
 - [x] Trang - `design/parts/part_d.md` (UC-04, UC-06, CRC, SD, TC-D01 to D13, state diagram)
