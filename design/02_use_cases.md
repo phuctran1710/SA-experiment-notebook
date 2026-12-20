@@ -219,7 +219,7 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 ### Alternative flows
 - **A1 Continue an experiment:** If the experiment is already IN_PROGRESS, the researcher can record metrics or complete it.
 - **A2 Update a metric:** If the researcher enters a metric name already in `results`, the system updates its value.
-- **A3 Abandon an experiment:** The researcher chooses *Abandon* on a PLANNED or IN_PROGRESS experiment. The system changes its status to ABANDONED, retains recorded results and saves the node.
+- **A3 Abandon an experiment:** The researcher chooses *Abandon* on a PLANNED or IN_PROGRESS experiment. The system changes its status to ABANDONED, retains recorded results, locks parameters and saves the node.
 - **A4 Continue later:** An IN_PROGRESS experiment can be left and resumed later with its saved results.
 
 ### Exception flows
@@ -227,13 +227,13 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 - **E2 Unknown node:** The system raises `NodeNotFoundError`.
 - **E3 Invalid state:** The system rejects the operation and raises `InvalidStateTransitionError`.
 - **E4 No metrics:** Completing an experiment with empty `results` raises `MissingMetricError`. The status stays IN_PROGRESS and `executed_at` stays unchanged.
-- **E5 Invalid metric:** An empty metric name or invalid numeric value raises `InvalidMetricError`.
-- **E6 Save failure:** The system reports the storage error and keeps the previous active graph.
+- **E5 Invalid metric:** An empty metric name, a non-numeric value, `NaN`, `inf` or `-inf` raises `InvalidMetricError`.
+- **E6 Save failure:** The system reports `OSError` and keeps the previous active graph.
 
 ### Postconditions
 - Successful changes are saved to the experiment's Markdown file.
 - A COMPLETED experiment has at least one metric.
-- COMPLETED and ABANDONED are final states.
+- COMPLETED and ABANDONED are final states with locked parameters.
 - A rejected operation leaves the previous experiment unchanged.
 
 ### Related
@@ -241,8 +241,6 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 - UC-02 Record & Branch Experiment
 - UC-05 Explore Lineage
 - UC-06 Search & Filter
-
----
 
 ## UC-05 Explore Lineage
 - **Actor:** Researcher
@@ -316,25 +314,24 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 8. The researcher may select a result to inspect it or explore its lineage.
 
 ### Alternative flows
-- **A1 No filters:** The system returns all experiments in the current project.
-- **A2 No matches:** The system returns an empty list and displays "No matching experiments".
-- **A3 Clear filters:** The researcher clears the criteria and the system displays all experiments.
-- **A4 Missing parameter or metric:** A node without the requested parameter or metric is excluded.
-- **A5 Keyword search:** Matching ignores uppercase and lowercase differences.
-- **A6 Range boundaries:** Values equal to the minimum or maximum are included.
+- **A1 No matches:** The system returns an empty list and displays "No matching experiments".
+- **A2 Missing or invalid numeric data:** A node is excluded if the requested parameter or metric is missing, non-numeric or non-finite. Numeric strings and booleans are excluded.
+- **A3 Keyword search:** Matching ignores uppercase and lowercase differences.
+- **A4 Range boundaries:** Values equal to the minimum or maximum are included.
 
 ### Exception flows
 - **E1 No open project:** The system raises `NoOpenProjectError`.
 - **E2 Invalid range:** If minimum is greater than maximum, the system raises `InvalidSearchCriteriaError`.
-- **E3 Invalid criteria:** Invalid numeric input or a numeric filter without its parameter or metric name raises `InvalidSearchCriteriaError`.
+- **E3 Invalid criteria:** A parameter filter requires a name and at least one bound. A metric filter requires a name and a threshold. Incomplete filters and non-numeric or non-finite bounds or thresholds raise `InvalidSearchCriteriaError`.
+- **E4 No active criteria:** Calling search without criteria raises `InvalidSearchCriteriaError`. Blank keywords count as absent. Clearing all filters and submitting search takes this path.
 
 ### Postconditions
 - The displayed nodes match all active criteria.
 - Search uses only nodes in the current project.
+- The UI treats returned nodes as read-only and uses them to display search results.
 - The graph, node data and files are unchanged.
 
 ### Related
 - UC-01 Manage Projects
 - UC-04 Run & Record Results
 - UC-05 Explore Lineage
-- Tests: TC-D07 to TC-D11.

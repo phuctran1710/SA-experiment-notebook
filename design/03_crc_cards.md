@@ -58,7 +58,7 @@ derived `child_ids`, `parameters`, `results` and `notes`.
 | Provide source parameters for comparison. A new merge node holds its own merged parameters, multiple parent IDs, `PLANNED` status, empty results, and an unset execution timestamp (UC-03). | `ExperimentGraph`, `NotebookService` |
 | Start a `PLANNED` experiment and record or update a valid numeric metric while `IN_PROGRESS` (UC-04). | `NotebookService`, `NodeStatus` |
 | Complete an `IN_PROGRESS` experiment when results contain at least one metric. Set and lock the execution timestamp on completion (UC-04). | `NotebookService`, `NodeStatus` |
-| Allow abandonment from `PLANNED` or `IN_PROGRESS` and retain recorded metrics. Enforce `COMPLETED` and `ABANDONED` as final states (UC-04). | `NotebookService`, `NodeStatus` |
+| Allow abandonment from `PLANNED` or `IN_PROGRESS`, retain recorded metrics and lock parameters. Enforce `COMPLETED` and `ABANDONED` as final states (UC-04). | `NotebookService`, `NodeStatus` |
 
 ## NodeStorageRepository (Service Provider)
 
@@ -83,11 +83,11 @@ skipped filenames, removed parent links, and the reconstructed root IDs.
 ## GraphSearchEngine (Service Provider)
 
 **Knows:** The search criteria supplied for the current request and the
-matching rules for statuses, parameters, metrics and notes.
+matching rules for statuses, parameters, metrics and notes. It is used as a static method (it keeps no state).
 
 | Does | Collaborators |
 |---|---|
-| Validate filter criteria. Apply status, inclusive numeric parameter ranges, minimum metric thresholds and case-insensitive notes keywords (UC-06). | `NotebookService`, `ExperimentNode` |
+| Validate filter criteria (no active criteria, incomplete numeric filters, non-finite bounds and min above max raise `InvalidSearchCriteriaError`). Apply status, inclusive numeric parameter ranges, minimum metric thresholds and case-insensitive notes keywords (UC-06). | `NotebookService`, `ExperimentNode` |
 | Combine active filters with AND and return matching nodes without modifying the graph (UC-06). | `ExperimentGraph`, `ExperimentNode` |
 
 ## Lineage (Information Holder)
