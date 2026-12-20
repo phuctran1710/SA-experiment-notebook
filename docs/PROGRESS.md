@@ -20,17 +20,28 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 ## Stage 1b - Merge and freeze (Duy)
 - [x] Files 02 to 07 are in sync with the five part files; commit `M1: Problem brief, Use Cases, CRC` (Phuc)
 - [x] Phuc - Plan-mode audit done (GPT-6.2 Sol Pro); real mismatches fixed, rest logged in docs/AI_LOG.md
-- [ ] Everyone - fix the mismatches in your own part file
+- [x] Part files synced with the shared design (Phuc fixed the audit findings)
 - [x] Phuc - tag `m2-design-freeze` pushed (after Plan audit)
 
 ## Stage 2 - Code
-- [ ] Phuc - shared core (`ExperimentNode`, `ExperimentGraph`, repository, empty `NotebookService`) merged
-- [ ] Phuc - own module and tests (`service.py`, `repository.py`, `tests/test_part_a.py`) and mutation check: loop check on load
-- [ ] Hoang - own module and tests and mutation check: parameters locked after COMPLETED
-- [ ] Anh - own module and tests and mutation check: `CycleDetectedError`, unresolved conflicts
-- [ ] Trang - own module and tests and mutation check: COMPLETED needs a metric
-- [ ] An - own module and tests (lineage)
-- [ ] Duy - connect all modules in `NotebookService`, run all tests, tag `m3-domain-verified`
+Order: the core first (everyone waits), then all parts in parallel, then Duy runs all tests. `design/` is frozen.
+
+**Step 1 - Phuc builds the core** (see `docs/CORE_BUILD_PLAN.md`)
+- [ ] Phuc - OpenCode Build (Claude Sonnet 5.5) creates the core and `tests/test_part_a.py`
+- [ ] Phuc - check core against file 04 line by line, `pytest -q` passes, mutation check (loop check on load, TC-A09)
+- [ ] Phuc - merge core, then tell the team "Core is on main, pull now"
+
+**While waiting (everyone, no code yet):** read your own `design/parts/part_x.md`, list your stubs (`# Part X`), read `AGENTS.md` and `docs/CORE_BUILD_PLAN.md` rules.
+
+**Step 2 - In parallel, after the core is on main.** Each owner: pull `main`; run OpenCode Build for **own stubs and own test file only**; run `pytest -q` on own tests; do the mutation check; add a line to `docs/AI_LOG.md`; open a small PR; pull `main` again before merging.
+- [ ] Hoang's Part B (done by Phuc) - stubs `# Part B`, `tests/test_part_b.py`; mutation: parameters locked after COMPLETED or ABANDONED
+- [ ] Anh - stubs `# Part C`, `tests/test_part_c.py`; mutation: `CycleDetectedError`, unresolved conflicts
+- [ ] Trang - stubs `# Part D`, `tests/test_part_d.py`; mutation: COMPLETED needs a metric
+- [ ] An - stubs `# Part E`, `tests/test_part_e.py` (lineage); mutation: remove the active-project check, TC-E04 or TC-E07 must fail
+
+**Step 3 - Duy**
+- [ ] Duy - after all PRs are merged: run all tests, send failures back to the owner, tag `m3-domain-verified`
+- [ ] Duy - prepare interview evidence (20 minutes needed) and the report outline while waiting
 
 ## Stage 3 - UI and demo
 - [x] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
