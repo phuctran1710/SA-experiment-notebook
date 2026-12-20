@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .errors import InvalidExperimentInputError, NoOpenProjectError
+from .errors import InvalidExperimentInputError, NoOpenProjectError, StaleMergePreviewError
 from .graph import ExperimentGraph, MergeConflicts
 from .lineage import Lineage
 from .node import ExperimentNode, NodeStatus
@@ -126,12 +126,27 @@ class NotebookService:
     # Part C
     def preview_merge(self, parent_ids: list[str]) -> tuple[int, dict[str, Any], MergeConflicts]:
         """UC-03: Preview a merge; returns the project revision, inherited parameters and conflicts."""
-        raise NotImplementedError
+        inherited, conflicts = self.current_graph().preview_merge(parent_ids)
+        return self._project_revision, inherited, conflicts
 
     # Part C
     def merge_experiments(self, project_revision: int, parent_ids: list[str], title: str, selections: dict[str, str]) -> ExperimentNode:
         """UC-03: Confirm a merge and save the new PLANNED experiment."""
-        raise NotImplementedError
+        graph = self.current_graph()
+        if project_revision != self._project_revision:
+            raise StaleMergePreviewError("The active project changed. Start a new merge preview.")
+
+        working_graph = graph.copy_for_update()
+        parameters = working_graph.resolve_merge_parameters(parent_ids, selections)
+        self._check_title(title)
+        node = ExperimentNode(
+            node_id=working_graph.next_node_id(),
+            title=title.strip(),
+            parent_ids=list(parent_ids),
+            parameters=parameters,
+        )
+        working_graph.add_node(node)
+        return self._save_and_publish(node, working_graph)
 
     # Part D
     def start_experiment(self, node_id: str) -> ExperimentNode:
