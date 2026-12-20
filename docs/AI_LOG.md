@@ -178,3 +178,13 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Accepted by Phuc: the one-baseline rule is in `record_experiment` (as SD-02 shows), not in `add_node`; branching is allowed from a node in any status; editing parameters replaces the whole set.
 - Human check: Phuc and Claude compared classes and methods with file 04 by script (all match; private helpers `_check_title`, `_save_and_publish` added).
 - Verification: `pytest -q` gives 26 passed. Mutation check: removing the parameter lock in `update_parameters` makes TC-B03 and TC-B10 fail; restored, all pass.
+
+### 2026-12-20 - An (Part E) - Claude Code, Claude Sonnet 5.5 (claude-sonnet-5-5) - Build
+- Goal: implement the `# Part E` stubs (`ExperimentGraph.ancestors`, `descendants`; `NotebookService.get_lineage`) and `tests/test_part_e.py` (TC-E01 to TC-E07).
+- Prompt (short): the common prompt of `docs/STAGE2_TASKS.md` for Part E (read AGENTS.md, 04, part_e.md, 06, 07; only Part E stubs; fixtures with Part A code; stop and ask if unclear; run pytest).
+- A first session ran on Claude Opus 5.5, not the build model. Its code was discarded before commit and the build was redone on Sonnet 5.5.
+- AI did: breadth-first walk over `parent_ids` / `child_ids`, nearest level first, each node once; `self.get` raises `NodeNotFoundError` for an unknown id; `get_lineage` uses `current_graph()` (raises `NoOpenProjectError`) and returns `Lineage`. No helper method added (the loop is written in both methods), so no public method outside 04.
+- Files changed: `src/domain/graph.py` and `src/domain/service.py` (Part E stub bodies only), `tests/test_part_e.py` (new).
+- How I checked it: read the diff (only Part E stub bodies changed); after `git pull origin main` (core + Part B) `pytest -q` gives 33 passed. Mutation check: (1) `get_lineage` reads `self._graph` instead of `current_graph()` -> only TC-E07 fails; (2) unknown id gives an empty list instead of `NodeNotFoundError` -> TC-E04 and TC-E03 fail. Restored, all pass.
+- Open point for An/Phuc: the order inside one level follows the stored order (`parent_ids`, rebuilt `child_ids`); the tests check the order between levels only. part_e.md lists "E002, E003, then E001", which this code gives for the sample project.
+- Design change needed? No.
