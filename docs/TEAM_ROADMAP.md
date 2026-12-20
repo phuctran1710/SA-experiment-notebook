@@ -86,6 +86,7 @@ Fix bugs only. No new features. Drop the optional extras if anything is late.
 - **One root per project.** Opening a project with more than one root is refused. A new baseline is rejected when the project already has one.
 - **Merge parents must be COMPLETED.** Otherwise `IneligibleMergeParentError`.
 - **Code stays off `main` until the tag `m2-design-freeze` exists.** Anh's preview code lives on branch `part-c` as a reference.
+- **`project.yaml` requires only name and version.** Extra keys (description, created date) are accepted if present and not checked.
 - **Statuses stay:** PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. COMPLETED and ABANDONED are final.
 
 ## 6. Optional extras (only if Stage 2 is done early)
