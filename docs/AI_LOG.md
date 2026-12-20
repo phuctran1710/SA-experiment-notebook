@@ -167,3 +167,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Human check: Phuc and Claude compared every class and method with file 04 by script: all match. One private helper `_to_datetime` in the repository is not in 04 (private, accepted).
 - Verification: `pytest -q` gives 16 passed (14 TC-A plus 2 extra tests). Mutation check: removing the `_check_no_cycle` call makes only TC-A09 fail.
 - Note: PR #29 (Duy) changed wording in `design/01_problem_brief.md` after the tag `m2-design-freeze` (F3, AS-3, AS-4 explanations, no rule changed). Accepted and logged here.
+
+### 2026-12-20 - Phuc - Stage 2 task sheet
+- AI listed the stubs per part from `src/domain/` and wrote `docs/STAGE2_TASKS.md` (rules, common prompt, mutation check per part).
+- Decision: Phuc. Fixtures use only Part A code, so no part waits for another. Duy runs all tests and tags `m3-domain-verified` after PRs B to E.
