@@ -49,7 +49,7 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 - [x] Hoang - panel B (form, branch) (written by Phuc)
 - [x] Anh - panel C (merge)
 - [ ] Trang - panel D (status, search)
-- [ ] An - panel E (graph view)
+- [x] An - panel E (graph view)
 - [ ] Duy - join the panels in `src/ui/app.py`
 - [ ] Everyone - demo rehearsal, including error cases
 - [ ] Everyone - one reflection paragraph
