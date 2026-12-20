@@ -1,0 +1,9 @@
+# Reflection paragraph - Phuc (Part A, Part B for Hoang, team coordination)
+
+**What the AI did and what I decided.** The AI drafted Part A (UC-01, CRC, sequence diagrams, test cases) and Part B, and later built the core and Part B code. I made the design decisions: a broken node file is skipped and reported, its file-name id stays reserved (D1, D2); `project.yaml` needs only a name and a version (D3); every change is saved at once (D4); one root per project; merge parents must be COMPLETED; ABANDONED nodes lock their parameters; parameter values must be simple (text, number, true/false).
+
+**What the Plan audit caught.** Before the freeze, a read-only audit with GPT-6.2 Sol Pro found that the sequence diagram for opening a project never refused a project with two roots, although AGENTS.md says it must. I added `MultipleRootsError` to the class diagram, SD-01b, UC-01 E7 and TC-A06 (PR #24, commit `d6028fb`). It also found that file 05 and the CRC card did not show the ABANDONED parameter lock, and that TC-E07 was missing.
+
+**What the AI got wrong, and how I caught it.** The audit first ran on a different project folder (Papertrail) and gave a plausible but useless result; I noticed the words "Kanban" and "professor" in it. The first Build session ran on GPT instead of Claude and stopped by itself to ask. The Build session also missed `MultipleRootsError`, although it is in file 04; a script that compares classes and methods with the UML found it. A UI test of panel B found an empty "inherit parameter" picker, which I fixed.
+
+**What I learned.** The AI is fast at writing code from a precise design, but it did not notice when the design and the rules disagreed. The tag, the script checks (`tools/check_uml.py`) and the mutation checks gave us evidence that did not depend on trusting the AI.

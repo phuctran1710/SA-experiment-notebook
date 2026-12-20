@@ -10,6 +10,8 @@ Each member writes one paragraph for their own part; Duy merges them into sectio
   - M1 commit `c8904b0` (20/12 18:02).
   - Plan audit fixes `d6028fb`; tag `m2-design-freeze` on `b89937c` (18:35).
   - Core build `ee9dbb2` (19:01).
+  - Parts B, C, E domain code merged (PR #36, #37; 56 tests pass at `fe88db8`). Part D: [PR, time].
+  - Panels A and B merged (PR #40); `src/ui/app.py`: [PR, time].
   - `m3-domain-verified`: [commit, time].
   - `m4-final-submission`: [commit, time].
 - Working method: one `design/parts/part_x.md` per member, merged into files 02 to 07.
@@ -30,6 +32,9 @@ Pick 2-3 examples and show each one as before -> after:
 - Lineage tests: TC-E07 added and traced.
 - What the audit did NOT catch, and how we found it:
   - A broken root file makes its children roots, so the whole project is refused (conflict with AS-5 / D1).
+    Found by opening a copy of the sample with `E001.md` broken. Decision: [kept / changed].
+  - UC-02 E3 never defined an "invalid parameter value". Found during the Part B build;
+    Phuc decided: only str, int, finite float, bool (AI_LOG, Part B build).
   - [05 shows only two guard conditions, if still true].
 
 ## 4. How the UML changed after the freeze (about 150 words)
@@ -46,7 +51,13 @@ Command: `git diff m2-design-freeze m3-domain-verified -- design/`
   - PR #14 (`2eca433`) removed it from `main`.
   - Lesson: check "Files changed" before merging.
 - The single-root change edited other members' files without asking. The team then made it a team decision.
-- The first OpenCode Build session ran on GPT instead of Claude Sonnet. It was stopped before writing code.
+- Wrong build model, three times, all caught before or at commit:
+  - Core: the first OpenCode session ran on GPT; stopped before writing code.
+  - Part E: the first session ran on Claude Opus 5.5; its code was discarded and rebuilt on Sonnet 5.5.
+  - Part C: built with Codex (GPT-6) because Claude was unavailable; logged as a deviation from AGENTS.md section 8.
+- Missing collaborators: Part C first ran against test-only stand-ins for two Part B helpers,
+  then removed them after Part B was merged.
+- Panel B: the "inherit parameter" picker was empty when a parent was already selected; found by a UI test and fixed.
 - UML-to-code check after the core build:
   - Every class and method was compared with file 04 by script.
   - One private helper (`_to_datetime`) was accepted.
@@ -55,11 +66,12 @@ Command: `git diff m2-design-freeze m3-domain-verified -- design/`
 ## 6. Verification (about 100 words)
 - `pytest -q`: [N passed]. Every TC row in 07 has a `test_tc_xx_` function ([60/60]).
 - Mutation check, one line per guard (guard removed -> failing test):
-  - Loop on load -> TC-A09.
-  - Parameter lock -> TC-B03 / B10.
-  - `CycleDetectedError` on link -> [TC-C..].
-  - Unresolved conflict -> [TC-C..].
-  - COMPLETED needs a metric -> TC-D04.
+  - Loop on load -> TC-A09 (Phuc).
+  - Parameter lock (COMPLETED, ABANDONED) -> TC-B03, TC-B10 (Phuc for Hoang).
+  - `CycleDetectedError` on a new link -> TC-C09 (Anh).
+  - Unresolved merge conflict -> TC-C08 (Anh).
+  - Active-project check in lineage -> TC-E07; unknown id -> TC-E04 (An).
+  - COMPLETED needs a metric -> [TC-D04] (Trang).
 
 ## 7. What we would do differently (about 80 words)
 - Freeze shared rules (roots, file errors) before splitting the work.

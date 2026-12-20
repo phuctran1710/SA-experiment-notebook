@@ -232,3 +232,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI: Used Codex with GPT-6 for the UI build because Claude and Gemini were unavailable in this session. Added `src/ui/panel_c.py` with the `build(service, state)` and redraw interface used by Panels A and B.
 - Decisions implemented: Show the status of each parent candidate so the researcher can select completed experiments and rehearse the ineligible-parent error. Delegate eligibility, revision and conflict validation to `NotebookService`. Show inherited values and parent-sourced conflict choices, keep valid choices after a rejected Confirm, clear the preview on redraw, and refresh the app after saving.
 - Verification: `pytest -q` passed all 113 repository cases after pulling the Part D merge. A standalone NiceGUI user simulation with Panels A and C and temporary sample copies passed preview, partial confirmation and retry, invalid parent, successful merge, changed parent selection, failed project open, project switch with identical names and IDs, and a merge with no conflicts.
+
+### 2026-12-20 - Phuc - Final checks and tag m3 (Claude, Anthropic app)
+- Tag `m3-domain-verified` created by Phuc after `pytest -q` gave 113 passed on `main`. All five parts merged; no stubs left.
+- AI wrote `tools/check_uml.py` (UML-to-code check), `tools/check_ui.py` (UI has no rules) and `docs/FINAL_CHECKLIST.md`. Decision: Phuc. These are small helper scripts for the team, not part of the domain code.
