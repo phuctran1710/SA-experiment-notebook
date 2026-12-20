@@ -8,8 +8,10 @@ Phuc checks this board after each step and messages the people who have not tick
 Done when all five `design/parts/part_x.md` files are on `main`.
 
 - [x] Phuc - `design/parts/part_a.md` (UC-01, CRC, methods, sequence, TC-A01 to A14, decisions D1-D4)
-- [ ] Hoang - `design/parts/part_b.md` (move UC-02 and the rest into your own file; make `next_node_id` skip `reserved_ids`)
-- [ ] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, test rows TC-C) - **first priority**
+- [ ] Hoang - read `design/parts/part_b.md` in PR #13 and comment if anything is wrong (Phuc owns Part B for now)
+- [ ] Phuc - confirm `design/parts/part_b.md` (UC-02, `next_node_id` skips `reserved_ids`)
+- [x] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, tests) in PR #13
+- [ ] Anh - split PR #13: design and docs to `main`, code stays on `part-c`
 - [x] Trang - `design/parts/part_d.md` (UC-04, UC-06, CRC, SD, TC-D01 to D13, state diagram)
 - [ ] Trang - answer the review points on `part_d.md`, then update the file
 - [ ] An - `design/parts/part_e.md` (move UC-05 and CRC; add the sequence diagram and test rows TC-E)
@@ -24,7 +26,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 ## Stage 2 - Code
 - [ ] Phuc - shared core (`ExperimentNode`, `ExperimentGraph`, repository, empty `NotebookService`) merged
 - [ ] Phuc - own module and tests (`service.py`, `repository.py`, `tests/test_part_a.py`) and mutation check: loop check on load
-- [ ] Hoang - own module and tests and mutation check: parameters locked after COMPLETED
+- [ ] Phuc (for Hoang) - Part B module and tests and mutation check: parameters locked after COMPLETED
 - [ ] Anh - own module and tests and mutation check: `CycleDetectedError`, unresolved conflicts
 - [ ] Trang - own module and tests and mutation check: COMPLETED needs a metric
 - [ ] An - own module and tests (lineage)
@@ -33,7 +35,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 ## Stage 3 - UI and demo
 - [ ] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
 - [ ] Phuc - panel A (projects)
-- [ ] Hoang - panel B (form, branch)
+- [ ] Phuc (for Hoang) - panel B (form, branch)
 - [ ] Anh - panel C (merge)
 - [ ] Trang - panel D (status, search)
 - [ ] An - panel E (graph view)

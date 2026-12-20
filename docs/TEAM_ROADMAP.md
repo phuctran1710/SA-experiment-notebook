@@ -12,11 +12,13 @@ You work in your own files, so there are no Git conflicts and nobody waits for a
 | Part | Who | Design file | Code and tests | UI panel |
 |---|---|---|---|---|
 | A | Phuc | `design/parts/part_a.md` | `src/domain/service.py`, `repository.py`, `tests/test_part_a.py` | `src/ui/panel_a.py` (projects) |
-| B | Hoang | `design/parts/part_b.md` | `src/domain/experiments.py`, `tests/test_part_b.py` | `src/ui/panel_b.py` (form, branch) |
+| B | Phuc (for Hoang) | `design/parts/part_b.md` | `src/domain/experiments.py`, `tests/test_part_b.py` | `src/ui/panel_b.py` (form, branch) |
 | C | Anh | `design/parts/part_c.md` | `src/domain/merge.py`, `tests/test_part_c.py` | `src/ui/panel_c.py` (merge) |
 | D | Trang | `design/parts/part_d.md` | `src/domain/status.py`, `search.py`, `tests/test_part_d.py` | `src/ui/panel_d.py` (status, search) |
 | E | An | `design/parts/part_e.md` | `src/domain/lineage.py`, `tests/test_part_e.py` | `src/ui/panel_e.py` (graph view) |
 
+Phuc leads the work day to day: the plan, the progress board and the team decisions. Duy stays the nominal leader and keeps the leader's documents.
+Phuc also owns Part B while Hoang is busy. Hoang only reviews `design/parts/part_b.md`.
 Duy has no slice. Duy owns the problem brief, the merging and joining work (design files 02 to 07, the modules in `NotebookService`, the panels in `app.py`), the Plan-mode audit, the Git tags and the reflection.
 Phuc owns the plan and the progress board (`docs/PROGRESS.md`), plus Part A and the shared core.
 
@@ -32,14 +34,15 @@ A stage starts only when the one before it is done.
 | Buffer: fix only, no new features | |
 | Demo | |
 
-### Stage 1 - Design (in parallel)
-1. **In parallel.** Each person writes one file `design/parts/part_x.md` with five parts: (1) your use case, (2) your CRC cards, (3) your methods and exceptions, (4) your sequence diagram as PlantUML text, (5) your test rows. Part D also writes the state diagram.
-2. **In parallel.** Each person opens a Pull Request with only their own file and merges it. Parts already in main (Hoang's UC-02, An's UC-05) are moved into the new files by their owners.
-3. Duy copies the five parts into the shared files 02 to 07 (copy and paste, no rewriting) and commits `M1: Problem brief, Use Cases, CRC`. Phuc helps with Part A questions.
-4. Duy runs the Plan-mode audit with OpenCode (Duy and Phuc install it first) and posts the mismatches. Each owner fixes their own part file. Duy refreshes the shared files.
-5. Tag `m2-design-freeze`.
+### Stage 1 - Design
+1. **In parallel.** Each owner reads their own part file in PR #13 (Anh's integration draft) and writes comments on the PR: Hoang reads `part_b.md`, An reads `part_e.md`, Trang reads `part_d.md`, Phuc reads `part_a.md`. Purpose: every owner understands and agrees with their own part.
+2. **In parallel.** Duy finishes `design/01_problem_brief.md` and the interview evidence (20 minutes). Purpose: the rubric asks for it.
+3. Phuc writes the shared decisions in section 5 and posts them on Line. Purpose: the design and the tests must agree on the shared rules.
+4. Anh splits PR #13: only `design/`, `docs/` and `sample_projects/` go to `main`. The code (`src/`, `tests/`, preview files) stays on branch `part-c` and is NOT merged. Purpose: the teacher checks with Git that the design came before the code.
+5. Duy commits `M1: Problem brief, Use Cases, CRC`. Duy or Phuc runs the Plan-mode audit with OpenCode and posts the mismatches.
+6. Each owner fixes the mismatches in their own part file. Then Duy or Phuc creates the tag `m2-design-freeze`.
 
-**Done when:** every use case has classes, a sequence diagram and test rows; Plan mode finds no mismatch; the tag is on GitHub.
+**Done when:** the five part files are on `main`, Plan mode finds no mismatch, and the tag is on GitHub.
 **After the tag:** any change in `design/` needs its own commit `design: <reason>` and a line in `AI_LOG.md`.
 
 ### Stage 2 - Code (core first, then in parallel)
@@ -80,6 +83,9 @@ Fix bugs only. No new features. Drop the optional extras if anything is late.
 ## 5. Decisions already made
 - **Skipped files keep their ID.** A broken file still reserves the ID in its file name, so a new node never overwrites it. Phuc adds `reserved_ids` to `LoadReport`.
 - **Lineage names accepted:** `ExperimentGraph.ancestors`, `ExperimentGraph.descendants`, `NotebookService.get_lineage`, class `Lineage`.
+- **One root per project.** Opening a project with more than one root is refused. A new baseline is rejected when the project already has one.
+- **Merge parents must be COMPLETED.** Otherwise `IneligibleMergeParentError`.
+- **Code stays off `main` until the tag `m2-design-freeze` exists.** Anh's preview code lives on branch `part-c` as a reference.
 - **Statuses stay:** PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. COMPLETED and ABANDONED are final.
 
 ## 6. Optional extras (only if Stage 2 is done early)
