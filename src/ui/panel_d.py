@@ -63,7 +63,7 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
             for node in nodes:
                 with ui.row().classes("w-full items-center justify-between gap-2"):
                     ui.button(
-                        f"{node.node_id} ? {node.title}",
+                        f"{node.node_id} - {node.title}",
                         on_click=lambda node_id=node.node_id: state.select(node_id),
                     ).props("flat no-caps").classes("text-left")
                     ui.label(node.status.value).style(f"color: {_STATUS_COLORS[node.status]}")
@@ -130,8 +130,8 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
         selected_box.clear()
         try:
             graph = service.current_graph()
-        except Exception as error:
-            show_error(error)
+        except Exception:
+            # No project open is a normal state at start-up: show the empty message, not an error toast.
             actions.set_visibility(False)
             results_box.clear()
             with selected_box:
@@ -155,7 +155,7 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
             if node is None:
                 ui.label("Select an experiment" if graph.all_nodes() else "No experiments yet").classes("text-grey")
             else:
-                ui.label(f"{node.node_id} ? {node.title}").classes("font-bold")
+                ui.label(f"{node.node_id} - {node.title}").classes("font-bold")
                 ui.label(node.status.value).style(f"color: {_STATUS_COLORS[node.status]}")
                 if node.executed_at is not None:
                     ui.label(f"Executed at {node.executed_at.isoformat(sep=' ', timespec='seconds')}")
