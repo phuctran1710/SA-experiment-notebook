@@ -93,12 +93,12 @@ class NotebookService {
   +record_metric(node_id: str, name: str, value: float) -> ExperimentNode
   +complete_experiment(node_id: str) -> ExperimentNode
   +abandon_experiment(node_id: str) -> ExperimentNode
-  +search_experiments(status: NodeStatus | None = None, parameter_name: str | None = None, min_value: float | None = None, max_value: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
+  +search_experiments(status: NodeStatus | None = None, parameter_name: str | None = None, parameter_min: float | None = None, parameter_max: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
   +get_lineage(node_id: str) -> Lineage
 }
 
 class GraphSearchEngine {
-  +search(graph: ExperimentGraph, status: NodeStatus | None = None, parameter_name: str | None = None, min_value: float | None = None, max_value: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
+  +{static} search(graph: ExperimentGraph, status: NodeStatus | None = None, parameter_name: str | None = None, parameter_min: float | None = None, parameter_max: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
 }
 
 class Lineage {
