@@ -216,3 +216,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI wrote `src/ui/panel_b.py` (UC-02): modes Record baseline, Branch, Edit parameters; parameter rows; "Change a parent parameter" picker for branch; Markdown and LaTeX notes preview. Added `latex2mathml` to `requirements.txt` (needed by the NiceGUI LaTeX preview).
 - Decision: Phuc. The panel turns typed text into bool, int or float when it looks like one (`parse_value`); the service still decides what is valid. After a successful record or branch the new node is selected.
 - Verification: throwaway NiceGUI user test (not kept): record baseline; a second baseline is refused by the service; branch with an overridden parameter keeps the parent unchanged; editing a COMPLETED node shows `ParametersLockedError`. All passed. Found and fixed one panel bug (inherit picker was empty when the parent was already selected before switching to Branch).
+
+### 2026-12-20 - Duy - Claude (chat), Claude Opus 5.5 - Build (UI join)
+- Goal: `src/ui/app.py` joins the panels as in `docs/UI_LAYOUT.md`.
+- Files: `src/ui/app.py` (new); `src/ui/state.py` (`report` field); `src/ui/panel_a.py` (one line `state.report = report`, agreed with Phuc).
+- Panels C, D, E show a placeholder until their files are merged; app.py needs no change when they arrive.
+- How I checked it: ran `python -m src.ui.app` in a browser: non-project folder -> ProjectNotFoundError; sample copy -> "4 nodes · baseline E001 · 0 skipped"; second baseline -> InvalidExperimentInputError; branch from E001 -> E005 saved, header 5 nodes. `pytest -q`: 56 passed.
+- Note: AGENTS.md section 8 names Claude Sonnet 5.5; this session used Claude Opus 5.5 under the own-agent rule in docs/STAGE2_TASKS.md.
