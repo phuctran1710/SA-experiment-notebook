@@ -2,16 +2,16 @@
  Owner: Duy (team lead). First draft by Phuc.
 
  Interview Record:
--Stakeholder: the course instructor, acting as an AI researcher.
--Date: December 12th 2026. Length: 6 min 31 s (audio recording).
--Other input: points the instructor gave to the whole class (marked Class below).
+- Stakeholder: the course instructor, acting as an AI researcher.
+- Date: December 12th 2026. Length: 6 min 31 s (audio recording).
+- Other input: points the instructor gave to the whole class (marked Class below).
 
 ## 1. Stakeholder and problem
 - **Stakeholder:** an AI researcher who tunes models by changing hyperparameters and checking the results.
-- **Problem:** in a normal (linear) notebook you cannot see where an experiment came from.
-  Branches (one baseline, many variations) and merges (two experiments combined) get lost.
-  Experiments that are planned but not run yet are easy to forget.
-- Results get separated from the program that produced them
+- **Problem:**
+-  In a normal (linear) notebook you cannot see where an experiment came from. Branches (one baseline, many variations) and merges (two or more experiments combined) get lost.
+-  Results get separated from the program that produced them
+-  Experiments that are planned but not run yet are easy to forget.
 - **Goal:** by looking at the graph, the researcher can see which experiments an experiment
   came from, and decide to keep going in the same direction or switch to a new one.
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | F1 | The domain is AI. Experiments mostly change hyperparameters and look at the outcome. The researcher names the parameters (for example alpha, beta, gamma). | `parameters` is a dictionary; the researcher chooses the names. Demo data = ML training runs. |
 | F2 | One project is one program or algorithm. There can be many projects. Each project is one tree map, projects never mix.| UC-01 Manage Projects. One project = one folder = one graph. |
-| F3 | An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. |
+| F3 | 	An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. Notes may contain formulas written in LaTeX. The instructor also asked for an expected outcome (Class). | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. The form previews LaTeX. |
 | F4 |An experiment can come from two or more earlier experiments; the researcher decides. It inherits their parameters, and these may clash. | A node can have several parents, so the graph is a DAG, not a tree. UC-03 Merge: every clash must be settled. |
 | F5 | The researcher wants to keep records, see which experiment came after which, and see it as a picture. | Mermaid graph. UC-05 Explore Lineage. |
 | F6 | Only one project is open at a time. Opening another project replaces it. | `NotebookService` holds exactly one open project. |
@@ -40,10 +40,10 @@ The interview was short, so the team decided these points itself.
 |---|---|---|
 | AS-1 | Status names are PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. | Main handout text; we need at least 4 states. |
 | AS-2 | ABANDONED is final. To try again, branch a new node. | History stays honest; fits "change direction". |
-| AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | Independent baselines belong in separate projects. A merge can still have several parents in the same DAG. |
-| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter with the same value in every parent, or given by only one parent, is inherited without asking. | Clear and testable rule. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
+| AS-3 | A project has one baseline (root). It is empty until the first baseline is recorded, and every later experiment descends from it. An extra tree goes in its own project. | F2: one project is one tree map. One baseline keeps the lineage simple: every experiment traces back to the same start. F7 allows extra trees, so we ask the stakeholder to confirm (section 7). |
+| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter with the same value in every parent, or given by only one parent, is inherited without asking. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
 | AS-5 | Broken files and links to missing parents are skipped and reported. A broken file still reserves its node id (reserved_ids). A loop stops the opening. | Hand-edited files must not crash the app. A new node must never overwrite a file that can still be repaired. A loop breaks the DAG. |
-| AS-6 | `project.yaml` holds project info only. Links come from `parent_ids` in node files. | One source of truth for links. |
+| AS-6 | `project.yaml` holds project info only. It needs `schema_version` and `name`; other keys (such as `description`) are accepted and not checked. It never lists nodes or links; links come from `parent_ids` in node files. | One source of truth for links. Part A decision. |
 | AS-7 | `author`, `code_file`, `equation` and `expected_outcome` may be empty.| F3 and F8 ask for them, but a planned experiment may not have a script or an expected result yet. |
 | AS-8 | Search by status, parameter range, metric threshold and keyword in notes. Filters combine with AND, range limits are included, and the keyword ignores upper and lower case. | List from the handout. Part D decision. |
 | AS-9 | Node ids look like `E001`, `E002`, ... and are unique inside a project. | Short, readable file names. |
@@ -62,8 +62,8 @@ The interview was short, so the team decided these points itself.
 7. A project has at most one root (one baseline). Opening a project with more than one root is refused.
 
 ## 6. Saving rules
-See `docs/FILE_FORMAT.md`. One folder per project, one `.md` file per experiment,
-- One project = one folder with `project.yaml` and a `nodes`/ folder.
+See `docs/FILE_FORMAT.md`. One folder per project, one `.md` file per experiment.
+- One project = one folder with `project.yaml` and a `nodes/` folder.
 - One experiment = one file `nodes/<node_id>.md`: YAML frontmatter for the fields, then Markdown notes.
 - YAML is read and written with PyYAML, never with regular expressions.
 - Only `parent_ids` is saved. `child_ids` is rebuilt every time the project opens.
