@@ -216,3 +216,14 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI wrote `src/ui/panel_b.py` (UC-02): modes Record baseline, Branch, Edit parameters; parameter rows; "Change a parent parameter" picker for branch; Markdown and LaTeX notes preview. Added `latex2mathml` to `requirements.txt` (needed by the NiceGUI LaTeX preview).
 - Decision: Phuc. The panel turns typed text into bool, int or float when it looks like one (`parse_value`); the service still decides what is valid. After a successful record or branch the new node is selected.
 - Verification: throwaway NiceGUI user test (not kept): record baseline; a second baseline is refused by the service; branch with an overridden parameter keeps the parent unchanged; editing a COMPLETED node shows `ParametersLockedError`. All passed. Found and fixed one panel bug (inherit picker was empty when the parent was already selected before switching to Branch).
+
+### 2026-12-20 - Trang (Part D) - Codex (GPT-6.1 Sol) - Build
+- Goal: Implement the Part D lifecycle and search stubs and TC-D01 through TC-D15.
+- Prompt (short): Follow docs/STAGE2_TASKS.md, edit only Part D stubs and tests, run pytest and the completion-metric mutation check, then open a small PR.
+- Model decision: Claude/Gemini tooling was unavailable. The user explicitly authorized GPT Build and requested that the model be recorded here.
+- Files changed: src/domain/node.py, src/domain/search.py, src/domain/service.py, tests/test_part_d.py, docs/AI_LOG.md.
+- AI work: Implemented the ten Part D methods, reused the existing save-before-publish helper, and added lifecycle, validation, search, persistence, unknown-node and save-failure tests. Fixtures use the Part A graph/project APIs and node fields.
+- Verification: python -m pytest -q passed (113 tests); python -m pytest tests/test_part_d.py -q passed (57 cases). TC-D01 through TC-D15 have named tests. AST comparison confirmed existing method signatures and methods outside Part D were preserved.
+- Mutation check: Temporarily removed the empty-results guard in ExperimentNode.complete. TC-D04 failed with DID NOT RAISE MissingMetricError (1 failed). Restored the original guard and reran Part D (57 passed).
+- Environment: Installed the existing required PyYAML dependency because the local Python environment lacked it. No dependency files changed.
+- Human decisions: Lifecycle, metric validation and search behavior follow the frozen design and the user's previous Part D review instructions. Design files were not edited.
