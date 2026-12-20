@@ -179,6 +179,17 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Human check: Phuc and Claude compared classes and methods with file 04 by script (all match; private helpers `_check_title`, `_save_and_publish` added).
 - Verification: `pytest -q` gives 26 passed. Mutation check: removing the parameter lock in `update_parameters` makes TC-B03 and TC-B10 fail; restored, all pass.
 
+### 2026-12-20 - Duy - Design check against `m2-design-freeze`
+- Command: `git diff m2-design-freeze main -- design/`
+- Result: one change, PR #29 (`91ed40d`), `design/01_problem_brief.md` only:
+  "two or more experiments" in the problem; F3 now names LaTeX notes and the expected outcome (Class);
+  AS-3 reason cites F2; AS-4 extra table cell removed.
+- No rule, class, method, state or test changed. Code is not affected.
+- The commit message should have been `design: clarify problem brief wording` (AGENTS.md section 4).
+- Open: a broken root file turns its children into roots, so opening the project raises
+  `MultipleRootsError` (checked on a copy of the sample by breaking `E001.md`). This conflicts with AS-5 and D1.
+- AI: Claude compared the diff and co-draft with Duy. Duy checked it whole. 
+
 ### 2026-12-20 - An (Part E) - Claude Code, Claude Sonnet 5.5 (claude-sonnet-5-5) - Build
 - Goal: implement the `# Part E` stubs (`ExperimentGraph.ancestors`, `descendants`; `NotebookService.get_lineage`) and `tests/test_part_e.py` (TC-E01 to TC-E07).
 - Prompt (short): the common prompt of `docs/STAGE2_TASKS.md` for Part E (read AGENTS.md, 04, part_e.md, 06, 07; only Part E stubs; fixtures with Part A code; stop and ask if unclear; run pytest).
