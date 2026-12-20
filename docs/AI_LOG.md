@@ -159,3 +159,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI (OpenCode Build session) stopped and asked two questions before writing code: who builds `next_node_id` (TC-A14), and whether the session model matched the build rules.
 - Decision: Phuc. `next_node_id` is built in the core. The Build session must use Claude Sonnet 5.5. The first session ran on GPT by mistake, so it was stopped and not used.
 - Changed: `AGENTS.md` (section 8), `docs/CORE_BUILD_PLAN.md`.
+
+### 2026-12-20 - Phuc - Core build (Build session, Claude Sonnet 5.5)
+- AI created `src/domain/` (errors, node, report, graph, repository, service, search, lineage) and `tests/test_part_a.py` (TC-A01 to TC-A14, 14 passed). Part B to E methods are stubs (`NotImplementedError`).
+- Design issues reported: no exception for the multi-root refusal (used `InvalidExperimentInputError`); see session summary.
+- Changed: `src/domain/*`, `src/__init__.py`, `tests/conftest.py`, `tests/test_part_a.py`, `docs/AI_LOG.md`.
