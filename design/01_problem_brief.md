@@ -9,7 +9,7 @@
 ## 1. Stakeholder and problem
 - **Stakeholder:** an AI researcher who tunes models by changing hyperparameters and checking the results.
 - **Problem:** in a normal (linear) notebook you cannot see where an experiment came from.
-  Branches (one baseline, many variations) and merges (two experiments combined) get lost.
+  Branches (one baseline, many variations) and merges (two or more experiments combined) get lost.
   Experiments that are planned but not run yet are easy to forget.
 - Results get separated from the program that produced them
 - **Goal:** by looking at the graph, the researcher can see which experiments an experiment
@@ -20,7 +20,7 @@
 |---|---|---|
 | F1 | The domain is AI. Experiments mostly change hyperparameters and look at the outcome. The researcher names the parameters (for example alpha, beta, gamma). | `parameters` is a dictionary; the researcher chooses the names. Demo data = ML training runs. |
 | F2 | One project is one program or algorithm. There can be many projects. Each project is one tree map, projects never mix.| UC-01 Manage Projects. One project = one folder = one graph. |
-| F3 | An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. |
+| F3 | An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. Notes may contain formulas written in LaTeX. The instructor also asked for an expected outcome (Class). | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. The form previews LaTeX. |
 | F4 |An experiment can come from two or more earlier experiments; the researcher decides. It inherits their parameters, and these may clash. | A node can have several parents, so the graph is a DAG, not a tree. UC-03 Merge: every clash must be settled. |
 | F5 | The researcher wants to keep records, see which experiment came after which, and see it as a picture. | Mermaid graph. UC-05 Explore Lineage. |
 | F6 | Only one project is open at a time. Opening another project replaces it. | `NotebookService` holds at most one open project (none before the first open). |
@@ -40,8 +40,8 @@ The interview was short, so the team decided these points itself.
 |---|---|---|
 | AS-1 | Status names are PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. | Main handout text; we need at least 4 states. |
 | AS-2 | ABANDONED is final. To try again, branch a new node. | History stays honest; fits "change direction". |
-| AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | Independent baselines belong in separate projects. A merge can still have several parents in the same DAG. |
-| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter is inherited without asking when every parent that has it gives the same value (this includes a parameter given by only one parent). | Clear and testable rule. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
+| AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | F2: one project is one tree map. One baseline keeps the lineage simple: every experiment traces back to the same start. |
+| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter is inherited without asking when every parent that has it gives the same value (this includes a parameter given by only one parent). | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
 | AS-5 | Broken files and links to missing parents are skipped and reported. A broken file still reserves its node id (reserved_ids). A loop stops the opening. | Hand-edited files must not crash the app. A new node must never overwrite a file that can still be repaired. A loop breaks the DAG. |
 | AS-6 | `project.yaml` holds project info only. Links come from `parent_ids` in node files. | One source of truth for links. |
 | AS-7 | `author`, `code_file`, `equation` and `expected_outcome` may be empty.| F3 and F8 ask for them, but a planned experiment may not have a script or an expected result yet. |
