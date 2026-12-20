@@ -11,9 +11,9 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-A01 | Create a project | Empty folder, name "demo" | `demo/project.yaml` and `demo/nodes/` exist; graph is empty | |
 | TC-A02 | Name already used | "demo" already exists | `ProjectAlreadyExistsError`; existing files unchanged | "name already used" check |
 | TC-A03 | Open a folder that is not a project | Folder without `project.yaml`, while P1 is open | `ProjectNotFoundError`; P1 is still open | |
-| TC-A04 | Save and reload one node | Node with every field filled, LaTeX in notes, non-English text | Every field is the same after reload | |
+| TC-A04 | Save and reload one node | Node with every field filled, LaTeX in notes, non-English text | Every stored field is the same after reload (`child_ids` is rebuilt, not stored) | |
 | TC-A05 | Links are rebuilt | E1→E2, E1→E3, (E2, E3)→E4 saved; reopen | E1 children = [E2, E3]; E4 parents = [E2, E3] | rebuilding `child_ids` |
-| TC-A06 | Reject a project with two roots | Open a project with two independent baselines while a valid project is active. | The open is refused and the valid project remains active. | The single-root load guard. |
+| TC-A06 | Reject a project with two roots | Open a project with two independent baselines while a valid project is active. | The open raises `MultipleRootsError` listing both root IDs. The valid project remains active. | The single-root load guard. |
 | TC-A07 | Broken YAML file | One file with bad frontmatter | Other nodes load; the file is in `skipped_files` | |
 | TC-A08 | Missing parent | E5 has parent "E99" | E5 loads as a root; link is in `removed_links` | |
 | TC-A09 | Loop in files | E1 parent E2, E2 parent E1; P1 open before | `CycleDetectedError`; P1 is still open | **loop check on load** |
@@ -33,7 +33,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-B04 | Reject missing source | Parent ID absent in active project | NodeNotFoundError; no node or edge added | active-project lookup |
 | TC-B05 | Reject duplicate names | Form rows named lr and " lr " | InvalidExperimentInputError; nothing saved | duplicate-name validation |
 | TC-B06 | Handle save failure | Repository raises before committing the node write | Error returned; original graph and edge lists remain intact | publish graph after save |
-| TC-B07 | Keep branch parameters independent | Change a planned child after branching | Parent's parameters still have their original values | independent copy |
+| TC-B07 | Keep branch parameters independent | Change a planned child after branching | The child has the new values. The parent's parameters still have their original values | independent copy |
 | TC-B08 | Restore branch after reopening | Record, branch, and reopen with notes and LaTeX source | Child and parent IDs restored, child links rebuilt, metadata and notes preserved | |
 | TC-B09 | Reject a second baseline | Record the root of a project, then submit another root without a parent. | The operation raises InvalidExperimentInputError; the graph and files remain unchanged. | The single-root creation guard. |
 | TC-B10 | Lock abandoned parameters | Call parameter edit on an ABANDONED node | ParametersLockedError; in-memory parameters and file unchanged | **ABANDONED parameter guard** |
@@ -66,7 +66,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-D03 | Complete with a metric | Complete an IN_PROGRESS node with `accuracy = 0.95` and unset `executed_at` | Status becomes COMPLETED and `executed_at` is set and locked | |
 | TC-D04 | Reject completion without a metric | Complete an IN_PROGRESS node with empty `results` | `MissingMetricError`; status, results and `executed_at` stay unchanged | Completion requires at least one metric |
 | TC-D05 | Abandon a running experiment | Abandon an IN_PROGRESS node with a saved metric | Status becomes ABANDONED; the saved metric is retained | |
-| TC-D06 | Reject changes to final states | Attempt to start a COMPLETED node and an ABANDONED node | Both attempts raise `InvalidStateTransitionError`; nodes stay unchanged | Final states cannot be restarted |
+| TC-D06 | Reject changes to final states | Attempt to start a COMPLETED node and an ABANDONED node, then change a parameter of each | The restarts raise `InvalidStateTransitionError`; the parameter changes raise `ParametersLockedError`; nodes stay unchanged | Final states cannot be restarted |
 | TC-D07 | Filter by status | E001 is COMPLETED and E002 is PLANNED; filter by COMPLETED | Only E001 matches | Status filter |
 | TC-D08 | Filter by parameter range | E001 has `learning_rate = 0.01`, E002 has `0.1`; search from `0.001` to `0.01` | Only E001 matches, including the upper boundary | Parameter range filter |
 | TC-D09 | Filter by metric threshold | E001 has `accuracy = 0.95`, E002 has no accuracy; search for `accuracy >= 0.95` | Only E001 matches | Metric threshold filter |
@@ -75,7 +75,7 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-D12 | Abandon a planned experiment | Abandon a PLANNED node with empty results and unset `executed_at` | Status becomes ABANDONED; results stay empty and `executed_at` stays unset | |
 | TC-D13 | Replace an existing metric | Record accuracy again on the same IN_PROGRESS node | The new metric replaces the previous value; status is unchanged | |
 | TC-D14 | Reject invalid metric data | On an IN_PROGRESS node, try an empty metric name and try values `"0.95"`, `NaN`, `inf` and `-inf` with a valid name | Each attempt raises `InvalidMetricError` and leaves the metrics unchanged | Metric input validation |
-| TC-D15 | Reject invalid search criteria | Search with no criteria, a blank keyword alone, an incomplete numeric filter, or `parameter_min` above `parameter_max` | Each search raises `InvalidSearchCriteriaError` and leaves the graph unchanged | Search criteria validation |
+| TC-D15 | Reject invalid search criteria | Search with no criteria, a blank keyword alone, a numeric filter with a name but neither bound, or `parameter_min` above `parameter_max` | Each search raises `InvalidSearchCriteriaError` and leaves the graph unchanged | Search criteria validation |
 
 ## Part E - Explore lineage (UC-05; draft for owner review)
 
@@ -87,3 +87,4 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-E04 | Reject an unknown node | Open a project and request lineage for an ID absent from it. | `NodeNotFoundError` is raised. | Active-graph lookup. |
 | TC-E05 | Keep lineage read-only and stable on reopen | Save the merged graph, snapshot node and file contents, inspect E004, then reopen and inspect E004 again. | Both requests return the same lineage. Inspecting the node leaves graph and file contents as they were. | Read-only behavior or reconstruction of links. |
 | TC-E06 | Include a non-completed lineage node | E005 is `IN_PROGRESS` and E006 is its `ABANDONED` child. Inspect E005. | E006 is still returned as its descendant. | Including non-completed nodes in lineage traversal. |
+| TC-E07 | Reject lineage without an open project | Start a new `NotebookService` and request lineage for E001 before creating or opening a project. | `NoOpenProjectError` is raised. Nothing is written. | Active-project check before traversal. |

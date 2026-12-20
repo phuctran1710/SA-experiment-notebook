@@ -62,16 +62,23 @@ else ok
   R --> S : nodes
   S -> G : from_nodes(name, nodes, report)
   G -> G : connect parent_ids, rebuild child_ids
-  G -> LR : add to removed_links (child, missing parent)
+  opt a parent_id points to a missing node
+    G -> G : remove that link from the child
+    G -> LR : add to removed_links (child, missing parent)
+  end
   G -> G : _check_no_cycle()
   alt loop found
     G --> S : CycleDetectedError
     S --> UI : CycleDetectedError
     UI --> Researcher : show error (old project stays open)
-  else no loop
+  else graph is not empty and has more than one root
+    G --> S : MultipleRootsError (root_ids)
+    S --> UI : MultipleRootsError (root_ids)
+    UI --> Researcher : show the root IDs (old project stays open)
+  else one root or an empty graph
     G -> LR : set roots
     G --> S : graph
-    S -> S : replace current repository and graph
+    S -> S : replace current repository and graph, advance project_revision, clear merge preview
     S --> UI : report
     UI --> Researcher : draw Mermaid graph, show load report and keep the skipped-files list visible
   end

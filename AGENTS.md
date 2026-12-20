@@ -19,7 +19,7 @@ The design in `design/` is the source of truth. Code follows the design, not the
 
 ## 3. Layers (strict)
 ```
-src/ui/app.py  ->  NotebookService  ->  domain classes  ->  NodeStorageRepository  ->  .md files
+src/ui/app.py  ->  NotebookService  ->  domain classes (graph, node)  and  NodeStorageRepository  ->  .md files
 ```
 - `src/domain/` never imports `nicegui` or anything from `src/ui/`.
 - `src/ui/` has no business rules. It does not check status, does not check cycles,
