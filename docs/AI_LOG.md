@@ -286,5 +286,5 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Verification: 113 repository tests passed, as did `tools/check_ui.py` and `tools/check_uml.py`. Added `docs/reflection/anh.md` using the team's template and the recorded decisions and mutation evidence.
 
 ### 2026-12-20 - Anh (Part C) - Reflection evidence review (Codex, GPT-6)
-- Checked the recorded scopes and merge commits for PRs #13, #14, and #36 against the existing Part C log entries. Updated the reflection to name the preview-scope error, who discovered it, and the corrective commit. Recorded the early Part B test stand-ins as an integration limitation that was resolved before PR #36.
+- Checked PR #36 against the existing Part C log entries. Updated the reflection and report outline to match Anh's requested scope. The reflection describes the early Part B integration limitation, the switch to the shared methods, mutation results, and rehearsal evidence.
 - The contribution covers Anh's decisions and Part C evidence for Duy's combined reflection. This revision changes documentation only.
