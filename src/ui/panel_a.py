@@ -20,7 +20,6 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
     def after_success(report: LoadReport, message: str) -> None:
         last_report["value"] = report
         state.report = report
-        state.report = report
         ui.notify(message, type="positive")
         state.select(None)
         state.refresh()
