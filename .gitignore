@@ -9,3 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 ~$*
+
+# demo copies of sample_projects (docs/DEMO_SCRIPT.md section 0)
+demo/
