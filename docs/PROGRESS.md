@@ -13,12 +13,12 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 - [x] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, tests) in PR #13
 - [x] Anh - split PR #13: design and docs to `main`, code stays on `part-c`
 - [x] Trang - `design/parts/part_d.md` (UC-04, UC-06, CRC, SD, TC-D01 to D13, state diagram)
-- [ ] Trang - answer the review points on `part_d.md`, then update the file
+- [x] Trang - answer the review points on `part_d.md`, then update the file
 - [x] An - `design/parts/part_e.md` (move UC-05 and CRC; add the sequence diagram and test rows TC-E)
-- [ ] Duy - finish `design/01_problem_brief.md`
+- [x] Duy - finish `design/01_problem_brief.md`
 
 ## Stage 1b - Merge and freeze (Duy)
-- [ ] Duy - copy the five part files into `design/02` to `07` and commit `M1: Problem brief, Use Cases, CRC`
+- [x] Files 02 to 07 are in sync with the five part files; commit `M1: Problem brief, Use Cases, CRC` (Phuc)
 - [ ] Duy - run the Plan-mode audit and post the mismatches on Line
 - [ ] Everyone - fix the mismatches in your own part file
 - [ ] Duy - tag `m2-design-freeze`

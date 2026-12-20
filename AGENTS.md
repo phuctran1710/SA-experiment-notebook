@@ -41,14 +41,15 @@ src/ui/app.py  ->  NotebookService  ->  domain classes  ->  NodeStorageRepositor
 1. Status values: `PLANNED`, `IN_PROGRESS`, `COMPLETED`, `ABANDONED`.
    `COMPLETED` and `ABANDONED` are final (no way out).
 2. A node can become `COMPLETED` only if `results` has at least one metric.
-3. Parameters of a `COMPLETED` node cannot change. To try new values, call
+3. Parameters of a `COMPLETED` or `ABANDONED` node cannot change. To try new values, call
    `branch_child(...)`, which creates a new `PLANNED` child.
 4. Adding a parent-child link that makes a loop raises `CycleDetectedError`.
 5. A link can only connect two nodes of the currently open project.
    An unknown node id raises `NodeNotFoundError`.
-6. When merging parents, every conflicting parameter must get one chosen value
+6. A merge needs at least two different `COMPLETED` parents. Every conflicting parameter must get one chosen value
    before the new node is created.
-7. Only `parent_ids` is saved in files. `child_ids` is always rebuilt when loading.
+7. A project has at most one root (one baseline). Opening a project with more than one root is refused.
+8. Only `parent_ids` is saved in files. `child_ids` is always rebuilt when loading.
 
 ## 6. Saving and loading (details in `docs/FILE_FORMAT.md`)
 - One project = one folder with `project.yaml` and `nodes/<node_id>.md`.
