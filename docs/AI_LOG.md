@@ -284,3 +284,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Set up the integrated app from `main` on `localhost:8080` with the checked-in requirements. Opened a writable sample copy and rehearsed the setup and merge preview in Chrome.
 - Checked the entire UC-03 path twice with NiceGUI user simulation on the integrated app and fresh temporary copies. A missing `epochs` selection produced `UnresolvedMergeConflictError` and preserved the `lr` selection. Retrying saved E006 as `PLANNED` with both parents and the chosen values. A planned parent was refused, and a successful project switch cleared the preview.
 - Verification: 113 repository tests passed, as did `tools/check_ui.py` and `tools/check_uml.py`. Added `docs/reflection/anh.md` using the team's template and the recorded decisions and mutation evidence.
+
+### 2026-12-20 - Anh (Part C) - Reflection evidence review (Codex, GPT-6)
+- Checked the recorded scopes and merge commits for PRs #13, #14, and #36 against the existing Part C log entries. Updated the reflection to name the preview-scope error, who discovered it, and the corrective commit. Recorded the early Part B test stand-ins as an integration limitation that was resolved before PR #36.
+- The contribution covers Anh's decisions and Part C evidence for Duy's combined reflection. This revision changes documentation only.

@@ -1,9 +1,7 @@
 # Reflection paragraph - Anh (Part C, Merge Experiments)
 
-**What the AI did and what I decided.** Codex drafted UC-03 and built the graph methods, service methods, tests, and Merge panel. I specified that a merge needs distinct `COMPLETED` parents, that disagreements require an explicit choice, and that a successful project switch clears the preview. A rejected confirmation keeps valid choices so the researcher can finish the form.
+**What the AI did and what I decided.** Codex drafted UC-03 and implemented its graph methods, service methods, tests, and Merge panel. I chose to require distinct `COMPLETED` parents and an explicit choice for each conflict. A failed confirmation keeps valid choices, and a successful project switch clears the preview.
 
-**What I checked.** Removing the cycle guard in `ExperimentGraph.add_edge` made TC-C09 fail. Removing the conflict guard in `resolve_merge_parameters` made TC-C08 fail. Both passed after restoration. In rehearsal, the app rejected a missing `epochs` choice, kept `lr` from E002, and then saved E006 with E002 and E003 as parents.
+**What went wrong and how we corrected it.** Codex bundled executable preview files with the design in [PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13). When I asked it to split the PR, Codex checked GitHub and found that the combined change had already reached `main` before M2 at `a820efe`. I directed the correction in [PR #14](https://github.com/phuctran1710/SA-experiment-notebook/pull/14), where `2eca433` removed the preview files from `main` and kept the demo on `part-c`.
 
-**What needed correction.** An earlier AI-assisted integration draft bundled the preview code with the design. After it was merged before M2, I asked for a follow-up PR that restored the design-only tree on `main` and kept the demo on `part-c`.
-
-**What I learned.** Mutation checks show which rule each test actually protects. Keeping those rules in the service and graph also makes the UI failure easy to explain during the demo.
+**How I checked Part C.** The early tests for [PR #36](https://github.com/phuctran1710/SA-experiment-notebook/pull/36) used stand-ins for two pending Part B methods. Codex identified that dependency. After pulling Part B, we removed the stand-ins and reran the tests with the shared methods. Removing the cycle guard made `TC-C09` fail, and removing the conflict guard made `TC-C08` fail. Both passed after restoration. These results helped me connect each demo error to the rule that protects the graph.
