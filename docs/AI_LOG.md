@@ -279,3 +279,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Limits: The computer-use skill requires node_repl, which was unavailable. Automatic approval review rejected both a remote-debug Chrome launch and ordinary Start-Process of the localhost URL with the reason "blocked by policy". Browser interaction and visual rehearsal remain pending. The actual app process was left running for the user.
 - Verification: tools/check_ui.py and tools/check_uml.py passed. Full pytest result is recorded in the PR.
 - Reflection: Drafted 176 words in English to match Phuc's template, crediting the AI, the user's Part D decisions, mutation evidence, team review corrections and the remaining visual check. Trang should verify the first-person draft before submitting it.
+
+### 2026-12-20 - Anh (Part C) - Final rehearsal and reflection (Codex, GPT-6)
+- Set up the integrated app from `main` on `localhost:8080` with the checked-in requirements. Opened a writable sample copy and rehearsed the setup and merge preview in Chrome.
+- Checked the entire UC-03 path twice with NiceGUI user simulation on the integrated app and fresh temporary copies. A missing `epochs` selection produced `UnresolvedMergeConflictError` and preserved the `lr` selection. Retrying saved E006 as `PLANNED` with both parents and the chosen values. A planned parent was refused, and a successful project switch cleared the preview.
+- Verification: 113 repository tests passed, as did `tools/check_ui.py` and `tools/check_uml.py`. Added `docs/reflection/anh.md` using the team's template and the recorded decisions and mutation evidence.
