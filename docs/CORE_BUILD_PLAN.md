@@ -14,6 +14,10 @@ So the core creates **every class and every public method in `design/04_class_di
 - Each stub has a comment `# Part B`, `# Part C`, `# Part D` or `# Part E` above it.
 - Each member later replaces only the stubs with their own letter. This keeps the code 1-to-1 with the UML.
 
+## Decision: `next_node_id` is built in the core (Phuc)
+`design/parts/part_a.md` lists `ExperimentGraph.next_node_id()` under Part B, but TC-A14 (Part A) needs it to skip used and reserved IDs.
+So the core implements it fully. Part B uses it and tests its own rules (TC-B*). Design files stay unchanged, so `design/` has no diff after the tag.
+
 ## What the core contains
 | File | Content |
 |---|---|
@@ -30,7 +34,7 @@ So the core creates **every class and every public method in `design/04_class_di
 ```text
 Read AGENTS.md, design/01_problem_brief.md, design/04_class_diagram.puml, docs/FILE_FORMAT.md and design/parts/part_a.md.
 Create the shared core in src/domain/ exactly as design/04_class_diagram.puml says (same class names, method names, parameters).
-- Implement fully: NodeStatus, ExperimentNode fields, LoadReport (including reserved_ids), NodeStorageRepository, the Part A methods of ExperimentGraph and NotebookService.
+- Implement fully: NodeStatus, ExperimentNode fields, LoadReport (including reserved_ids), NodeStorageRepository, the Part A methods of ExperimentGraph and NotebookService, and ExperimentGraph.next_node_id (needed by TC-A14; it must skip loaded ids and reserved_ids).
 - Every other public method: a stub with the signature from 04, a docstring naming its use case, and `raise NotImplementedError`.
   Put a comment "# Part X" above each stub, where X is the part letter in the design.
 - Create tests/test_part_a.py with one test per row TC-A01 to TC-A14, named test_tc_axx_<short_name>, using tmp_path.
