@@ -183,3 +183,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI wrote `src/ui/state.py` (`UiState`, from `docs/UI_LAYOUT.md`), `src/ui/panel_a.py` (UC-01: create, open, load report) and `docs/STAGE3_TASKS.md`.
 - Decision: Phuc. The skipped-files and removed-links lines stay visible after a failed open, because the old project stays open. Opening a project calls `state.select(None)` and `state.refresh()`.
 - Verification: a throwaway NiceGUI user test (not kept in the repo): open a sample project, failed open keeps the old report, create a project. All passed.
+
+### 2026-12-20 - Phuc (panel B for Hoang) - Claude (Anthropic app)
+- AI wrote `src/ui/panel_b.py` (UC-02): modes Record baseline, Branch, Edit parameters; parameter rows; "Change a parent parameter" picker for branch; Markdown and LaTeX notes preview. Added `latex2mathml` to `requirements.txt` (needed by the NiceGUI LaTeX preview).
+- Decision: Phuc. The panel turns typed text into bool, int or float when it looks like one (`parse_value`); the service still decides what is valid. After a successful record or branch the new node is selected.
+- Verification: throwaway NiceGUI user test (not kept): record baseline; a second baseline is refused by the service; branch with an overridden parameter keeps the parent unchanged; editing a COMPLETED node shows `ParametersLockedError`. All passed. Found and fixed one panel bug (inherit picker was empty when the parent was already selected before switching to Branch).
