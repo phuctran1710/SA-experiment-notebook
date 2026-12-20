@@ -288,3 +288,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 ### 2026-12-20 - Anh (Part C) - Reflection evidence review (Codex, GPT-6)
 - Checked PR #36 against the existing Part C log entries. Updated the reflection and report outline to match Anh's requested scope. The reflection describes the early Part B integration limitation, the switch to the shared methods, mutation results, and rehearsal evidence.
 - The contribution covers Anh's decisions and Part C evidence for Duy's combined reflection. This revision changes documentation only.
+
+### 2026-12-20 - Anh (Part C) - Reflection integration example (Codex, GPT-6)
+- Added the Part C integration conflict as the reflection's concrete AI mistake. An isolated `git apply --3way` against Part B at `9603e6c` conflicted in `graph.py` imports. Codex identified the overlap, separated the imports, and the trial application then succeeded. After Part B landed on `main`, the final PR #36 used the shared implementations and passed 49 tests.
+- Checked the separate sample-data evidence at `38e4d92` and in the PR #14 sample verification. The team decision about one baseline changed the earlier multi-root design. The reflection records this as an agreed data update.
