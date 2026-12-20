@@ -1,10 +1,11 @@
 """ExperimentGraph (design/04_class_diagram.puml)."""
 from __future__ import annotations
 
+import copy
 import re
 from typing import Any
 
-from .errors import CycleDetectedError, MultipleRootsError, NodeNotFoundError
+from .errors import CycleDetectedError, InvalidExperimentInputError, MultipleRootsError, NodeNotFoundError
 from .node import ExperimentNode
 from .report import LoadReport
 
@@ -100,7 +101,10 @@ class ExperimentGraph:
     # Part B
     def copy_for_update(self) -> ExperimentGraph:
         """UC-02: Return a detached working copy that keeps the reserved ids."""
-        raise NotImplementedError
+        clone = ExperimentGraph(self.project_name)
+        clone._nodes = {node_id: copy.deepcopy(node) for node_id, node in self._nodes.items()}
+        clone._reserved_ids = list(self._reserved_ids)
+        return clone
 
     def next_node_id(self) -> str:
         """UC-02: Allocate an unused node id; skips loaded ids and reserved ids."""
@@ -114,7 +118,18 @@ class ExperimentGraph:
     # Part B
     def add_node(self, node: ExperimentNode) -> None:
         """UC-02: Validate the id and parent ids, then add the node and its links."""
-        raise NotImplementedError
+        if not isinstance(node.node_id, str) or not _ID_NUMBER.match(node.node_id):
+            raise InvalidExperimentInputError(f"Invalid node id: {node.node_id!r}")
+        if node.node_id in self._nodes or node.node_id in self._reserved_ids:
+            raise InvalidExperimentInputError(f"Node id {node.node_id} is already used")
+        for parent_id in node.parent_ids:
+            if parent_id not in self._nodes:
+                raise NodeNotFoundError(parent_id)
+        node.parent_ids = list(dict.fromkeys(node.parent_ids))
+        node.child_ids = []
+        self._nodes[node.node_id] = node
+        for parent_id in node.parent_ids:
+            self._nodes[parent_id].child_ids.append(node.node_id)
 
     # Part C
     def add_edge(self, parent_id: str, child_id: str) -> None:

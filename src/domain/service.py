@@ -1,6 +1,7 @@
 """NotebookService: the only entry point for the UI."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -54,23 +55,74 @@ class NotebookService:
     # Part B
     def record_experiment(self, title: str, parameter_rows: list[tuple[str, Any]], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode:
         """UC-02: Record the baseline experiment of the open project."""
-        raise NotImplementedError
+        graph = self.current_graph()
+        self._check_title(title)
+        parameters = self._validate_parameter_rows(parameter_rows)
+        working = graph.copy_for_update()
+        node_id = working.next_node_id()
+        if working.roots():
+            raise InvalidExperimentInputError("The project already has a baseline; branch from it instead")
+        node = ExperimentNode(
+            node_id=node_id, title=title, author=author, code_file=code_file, equation=equation,
+            expected_outcome=expected_outcome, parameters=parameters, notes=notes,
+        )
+        working.add_node(node)
+        return self._save_and_publish(node, working)
 
     # Part B
     def branch_experiment(self, parent_id: str, title: str, override_rows: list[tuple[str, Any]], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode:
         """UC-02: Branch one parent experiment into a new PLANNED child."""
-        raise NotImplementedError
+        graph = self.current_graph()
+        self._check_title(title)
+        overrides = self._validate_parameter_rows(override_rows)
+        working = graph.copy_for_update()
+        node_id = working.next_node_id()
+        parent = working.get(parent_id)
+        child = parent.branch_child(node_id, title, overrides, author, code_file, equation, expected_outcome, notes)
+        working.add_node(child)
+        return self._save_and_publish(child, working)
 
     # Part B
     def update_experiment_parameters(self, node_id: str, parameter_rows: list[tuple[str, Any]]) -> ExperimentNode:
         """UC-02: Replace the parameters of an experiment that is not final."""
-        raise NotImplementedError
+        graph = self.current_graph()
+        parameters = self._validate_parameter_rows(parameter_rows)
+        working = graph.copy_for_update()
+        node = working.get(node_id)
+        node.update_parameters(parameters)
+        return self._save_and_publish(node, working)
 
     # Part B
     def _validate_parameter_rows(self, rows: list[tuple[str, Any]]) -> dict[str, Any]:
-        """UC-02: Validate form rows and convert them to a dictionary."""
-        raise NotImplementedError
+        """UC-02: Validate form rows (names and scalar values) and convert them to a dictionary."""
+        names: list[str] = []
+        values: list[Any] = []
+        for row in rows:
+            if not isinstance(row, (tuple, list)) or len(row) != 2:
+                raise InvalidExperimentInputError("Each parameter row must be a (name, value) pair")
+            name, value = row
+            if not isinstance(name, str) or not name.strip():
+                raise InvalidExperimentInputError("Parameter names must not be blank")
+            if isinstance(value, float):
+                if not math.isfinite(value):
+                    raise InvalidExperimentInputError(f"Parameter {name.strip()!r} must be a finite number")
+            elif not isinstance(value, (str, int, bool)):
+                raise InvalidExperimentInputError(f"Parameter {name.strip()!r} must be text, a number or true/false")
+            names.append(name.strip())
+            values.append(value)
+        if len(set(names)) != len(names):
+            raise InvalidExperimentInputError("Parameter names must be unique after trimming")
+        return dict(zip(names, values))
 
+    def _check_title(self, title: str) -> None:
+        if not isinstance(title, str) or not title.strip():
+            raise InvalidExperimentInputError("Title must not be blank")
+
+    def _save_and_publish(self, node: ExperimentNode, working: ExperimentGraph) -> ExperimentNode:
+        assert self._repository is not None
+        self._repository.save_node(node)
+        self._graph = working
+        return node
     # Part C
     def preview_merge(self, parent_ids: list[str]) -> tuple[int, dict[str, Any], MergeConflicts]:
         """UC-03: Preview a merge; returns the project revision, inherited parameters and conflicts."""

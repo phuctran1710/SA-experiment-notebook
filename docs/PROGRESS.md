@@ -34,7 +34,7 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 **While waiting (everyone, no code yet):** read your own `design/parts/part_x.md`, list your stubs (`# Part X`), read `AGENTS.md` and `docs/CORE_BUILD_PLAN.md` rules.
 
 **Step 2 - In parallel, after the core is on main.** Each owner: pull `main`; run OpenCode Build for **own stubs and own test file only**; run `pytest -q` on own tests; do the mutation check; add a line to `docs/AI_LOG.md`; open a small PR; pull `main` again before merging.
-- [ ] Hoang's Part B (done by Phuc) - stubs `# Part B`, `tests/test_part_b.py`; mutation: parameters locked after COMPLETED or ABANDONED
+- [x] Hoang's Part B (done by Phuc, merged, 26 tests pass) - stubs `# Part B`, `tests/test_part_b.py`; mutation: parameters locked after COMPLETED or ABANDONED
 - [ ] Anh - stubs `# Part C`, `tests/test_part_c.py`; mutation: `CycleDetectedError`, unresolved conflicts
 - [ ] Trang - stubs `# Part D`, `tests/test_part_d.py`; mutation: COMPLETED needs a metric
 - [ ] An - stubs `# Part E`, `tests/test_part_e.py` (lineage); mutation: remove the active-project check, TC-E04 or TC-E07 must fail
