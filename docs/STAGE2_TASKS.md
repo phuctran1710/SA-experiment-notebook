@@ -5,8 +5,8 @@ If you find a design problem, write it in your PR and tell Phuc.
 
 ## Rules for everyone (read once)
 1. `git checkout main`, `git pull`, then `git checkout -b <your branch>`. Never work on `main`.
-2. Open OpenCode in the project folder, type `/new`, then `/models` and choose **Claude Sonnet 5.5** (not GPT). Press **Tab** until it says **Build**.
-3. Paste your prompt from below. Allow edits in `src/domain/` and `tests/`, and allow the `pytest` command.
+2. Use your own AI coding agent (OpenCode, Codex, Gemini CLI, Claude Code, Cursor, ...). OpenCode is not required. Start a new session in the project folder and use the mode that can edit files. Write the agent and model name in `docs/AI_LOG.md`. Do not share API keys in the team. The Plan audit used GPT, so prefer Claude or Gemini for Build; if you can only use GPT, say so in your log entry.
+3. Paste your prompt from below. Allow edits in `src/domain/` and `tests/`, and allow the `pytest` command. If your agent has no file access, paste the files it needs and copy the code back yourself.
 4. Edit only your own stubs (comment `# Part X`) and only your own test file. Do not reorder or reformat other methods.
 5. Build your test fixtures only with code that already exists (Part A): `ExperimentNode` fields, `ExperimentGraph.from_nodes`, `NotebookService.create_project`. Do not wait for another person's methods. Set a node to COMPLETED by setting its fields in the test.
 6. Run `pytest -q`. Then do your mutation check (below): turn the guard off, at least one test must fail, turn it back on.
