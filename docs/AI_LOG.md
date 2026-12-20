@@ -135,3 +135,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI: checked `part_b.md` against file 04, found that SD-02 did not show the single-baseline check (TC-B09) and that ABANDONED parameter locking was undecided.
 - Decision: Phuc. Parameters of COMPLETED and ABANDONED nodes are locked. SD-02 now checks `roots()` before creating a baseline.
 - Changed: `part_b.md`, UC-02 (E4), SD-02, TC-B10 added in files 02, 06, 07.
+
+### 2026-12-20 - Part D - Codex (GPT-6) - Design review
+- Goal: Revise the Part D specification for UC-04 and UC-06.
+- Files changed: design/parts/part_d.md and docs/AI_LOG.md.
+- Changes: Clarified lifecycle locks, metric and search validation, filesystem errors, and read-only handling of search results. Updated TC-D14 and TC-D15.
+- Verification: Reviewed the Part D signatures, diagrams, use cases and test cases together. The repo has no executable tests at this revision.
+- Design change: The proposed search signature and empty-filter behavior need to be reflected in the shared class diagram and use cases.
