@@ -120,3 +120,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Decision: Team. Each non-empty project has one root, and only `COMPLETED` nodes can be merge parents. `project.yaml` requires `schema_version` and `name`, with extra fields accepted without validation. Executable code stays on `part-c` through the design stage.
 - Scope: Retained the five part designs, shared documents and two sample projects on `main`. Restored the pre-PR source and test placeholders and removed the preview launcher, dependency file and run guide from `main`. The Part C preview remains available on `part-c`.
 - Verification: The preview suite passed all 63 cases against the revised sample metadata. Both sample projects loaded without warnings with their expected roots (`E001` and `E005`). Temporary copies with extra metadata loaded as well. The staged `main` tree matched the pre-PR source, test and preview paths.
+
+### 2026-12-20 - Phuc (Part B for Hoang)
+- AI: checked `part_b.md` against file 04, found that SD-02 did not show the single-baseline check (TC-B09) and that ABANDONED parameter locking was undecided.
+- Decision: Phuc. Parameters of COMPLETED and ABANDONED nodes are locked. SD-02 now checks `roots()` before creating a baseline.
+- Changed: `part_b.md`, UC-02 (E4), SD-02, TC-B10 added in files 02, 06, 07.
