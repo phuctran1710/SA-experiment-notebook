@@ -27,9 +27,9 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 Order: the core first (everyone waits), then all parts in parallel, then Duy runs all tests. `design/` is frozen.
 
 **Step 1 - Phuc builds the core** (see `docs/CORE_BUILD_PLAN.md`)
-- [ ] Phuc - OpenCode Build (Claude Sonnet 5.5) creates the core and `tests/test_part_a.py`
-- [ ] Phuc - check core against file 04 line by line, `pytest -q` passes, mutation check (loop check on load, TC-A09)
-- [ ] Phuc - merge core, then tell the team "Core is on main, pull now"
+- [x] Phuc - OpenCode Build (Claude Sonnet 5.5) creates the core and `tests/test_part_a.py`
+- [x] Phuc - core checked against file 04, 16 tests pass, mutation check done (TC-A09)
+- [x] Phuc - core merged to main; team told "Core is on main, pull now"
 
 **While waiting (everyone, no code yet):** read your own `design/parts/part_x.md`, list your stubs (`# Part X`), read `AGENTS.md` and `docs/CORE_BUILD_PLAN.md` rules.
 
