@@ -24,6 +24,10 @@ plain Markdown file you can open in any editor.
 | `sample_projects/` | Example project used in the demo |
 
 ## Run (from Phase 3)
+
+For the reviewable website on `part-c`, follow [the preview run guide](PREVIEW.md)
+and use the [manual checklist](docs/CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx).
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate

@@ -1,5 +1,23 @@
 @startuml 05_state_diagram
-' Owner: Part D (Trang). To do.
-' Agreed so far: PLANNED, IN_PROGRESS, COMPLETED, ABANDONED.
-' COMPLETED and ABANDONED are final (AS-2).
+title Experiment lifecycle (UC-04)
+
+[*] --> PLANNED
+PLANNED --> IN_PROGRESS : start()
+PLANNED --> ABANDONED : abandon()
+IN_PROGRESS --> IN_PROGRESS : record_metric(name, value) [valid metric]
+IN_PROGRESS --> COMPLETED : complete() [results contains at least one metric]\n/ set and lock executed_at
+IN_PROGRESS --> ABANDONED : abandon()
+
+note right of IN_PROGRESS
+  If results is empty, complete() raises MissingMetricError.
+  Status, results and executed_at stay unchanged.
+end note
+
+note right of COMPLETED
+  Final state. Parameters and executed_at are locked.
+end note
+
+note right of ABANDONED
+  Final state. Recorded metrics are retained.
+end note
 @enduml

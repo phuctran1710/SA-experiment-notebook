@@ -33,7 +33,7 @@ The interview was short, so the team decided these points itself.
 |---|---|---|
 | AS-1 | Status names are PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. | Main handout text; we need at least 4 states. |
 | AS-2 | ABANDONED is final. To try again, branch a new node. | History stays honest; fits "change direction". |
-| AS-3 | A project can have several roots (several independent baselines). | Trying a new model family = a new root. Fewer rules. |
+| AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | Independent baselines belong in separate projects. A merge can still have several parents in the same DAG. |
 | AS-4 | When merging, the user picks one value for each conflicting parameter. | Clear and testable rule. |
 | AS-5 | Broken files and links to missing parents are skipped and reported. A loop stops the opening. | Hand-edited files must not crash the app. A loop breaks the DAG. |
 | AS-6 | `project.yaml` holds project info only. Links come from `parent_ids` in node files. | One source of truth for links. |
