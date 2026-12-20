@@ -194,9 +194,35 @@ class ExperimentGraph:
     # Part E
     def ancestors(self, node_id: str) -> list[ExperimentNode]:
         """UC-05: Return the ancestors of a node, nearest first, each once."""
-        raise NotImplementedError
+        seen = {node_id}
+        result: list[ExperimentNode] = []
+        level = [self.get(node_id)]
+        while level:
+            next_level: list[ExperimentNode] = []
+            for current in level:
+                for related_id in current.parent_ids:
+                    if related_id not in seen:
+                        seen.add(related_id)
+                        related = self.get(related_id)
+                        result.append(related)
+                        next_level.append(related)
+            level = next_level
+        return result
 
     # Part E
     def descendants(self, node_id: str) -> list[ExperimentNode]:
         """UC-05: Return the descendants of a node, nearest first, each once."""
-        raise NotImplementedError
+        seen = {node_id}
+        result: list[ExperimentNode] = []
+        level = [self.get(node_id)]
+        while level:
+            next_level: list[ExperimentNode] = []
+            for current in level:
+                for related_id in current.child_ids:
+                    if related_id not in seen:
+                        seen.add(related_id)
+                        related = self.get(related_id)
+                        result.append(related)
+                        next_level.append(related)
+            level = next_level
+        return result
