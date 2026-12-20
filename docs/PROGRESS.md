@@ -21,7 +21,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 - [x] Files 02 to 07 are in sync with the five part files; commit `M1: Problem brief, Use Cases, CRC` (Phuc)
 - [x] Phuc - Plan-mode audit done (GPT-6.2 Sol Pro); real mismatches fixed, rest logged in docs/AI_LOG.md
 - [ ] Everyone - fix the mismatches in your own part file
-- [ ] Duy - tag `m2-design-freeze`
+- [x] Phuc - tag `m2-design-freeze` pushed (after Plan audit)
 
 ## Stage 2 - Code
 - [ ] Phuc - shared core (`ExperimentNode`, `ExperimentGraph`, repository, empty `NotebookService`) merged
