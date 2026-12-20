@@ -159,3 +159,11 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI (OpenCode Build session) stopped and asked two questions before writing code: who builds `next_node_id` (TC-A14), and whether the session model matched the build rules.
 - Decision: Phuc. `next_node_id` is built in the core. The Build session must use Claude Sonnet 5.5. The first session ran on GPT by mistake, so it was stopped and not used.
 - Changed: `AGENTS.md` (section 8), `docs/CORE_BUILD_PLAN.md`.
+
+### 2026-12-20 - Phuc - Core build (OpenCode Build, Claude Sonnet 5.5 via OpenRouter)
+- AI created `src/domain/` (errors, node, report, graph, repository, service, search, lineage) and `tests/test_part_a.py`. Parts B to E are stubs (`NotImplementedError`, comment `# Part X`).
+- A first session ran on GPT by mistake and was stopped before writing code. It asked about `next_node_id` and the build model.
+- Decisions: Phuc. (1) `next_node_id` is built in the core. (2) Multi-root refusal raises `MultipleRootsError` (it is in file 04). (3) A file whose `node_id` differs from its file name is skipped, reported, and its file-name id is reserved. (4) A removed missing-parent link is only removed in memory, so the report repeats it on each open. (5) `create_project` rejects a blank name or a name with `/` or `\\` (`InvalidExperimentInputError`). (6) No `project_revision` accessor is needed: the preview result carries the revision.
+- Human check: Phuc and Claude compared every class and method with file 04 by script: all match. One private helper `_to_datetime` in the repository is not in 04 (private, accepted).
+- Verification: `pytest -q` gives 16 passed (14 TC-A plus 2 extra tests). Mutation check: removing the `_check_no_cycle` call makes only TC-A09 fail.
+- Note: PR #29 (Duy) changed wording in `design/01_problem_brief.md` after the tag `m2-design-freeze` (F3, AS-3, AS-4 explanations, no rule changed). Accepted and logged here.
