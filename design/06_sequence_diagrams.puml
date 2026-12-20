@@ -126,7 +126,13 @@ group Prepare change (abort on any error)
       S -> N : branch_child(node_id, title, overrides, author, code_file, equation, expected_outcome, notes)
       N --> S : planned child
     else record
-      note over S : Prepare a planned root with the allocated ID
+      S -> G : roots()
+      alt the project already has a baseline
+        G --> S : existing root
+        note over S : Reject with InvalidExperimentInputError (single-root rule)
+      else no baseline yet
+        note over S : Prepare a planned root with the allocated ID
+      end
     end
     S -> G : add_node(node)
   end

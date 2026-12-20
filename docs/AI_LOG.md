@@ -125,3 +125,13 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Design change needed: no (before M2). Shared file `design/02_use_cases.md` UC-05 is refreshed by Duy from this part file.
 - Human check: An reviewed and approved the four decisions: E2 `NoOpenProjectError` + TC-E07, three-column layout with the graph in the middle, *Clear selection* button (UC-05 A7), demo presenters and the 15-minute plan.
 - Earlier session (not logged before): the same tool built a JavaScript click-through prototype, demo videos and slides outside the repo, for rehearsal only. Nothing of it is in the repo.
+### 2026-12-20 - Anh (Part C) - Codex - PR #13 scope correction
+- Goal: Restore a design-only `main` before M2 after PR #13 brought the functional preview into `main` at `a820efe`.
+- Decision: Team. Each non-empty project has one root, and only `COMPLETED` nodes can be merge parents. `project.yaml` requires `schema_version` and `name`, with extra fields accepted without validation. Executable code stays on `part-c` through the design stage.
+- Scope: Retained the five part designs, shared documents and two sample projects on `main`. Restored the pre-PR source and test placeholders and removed the preview launcher, dependency file and run guide from `main`. The Part C preview remains available on `part-c`.
+- Verification: The preview suite passed all 63 cases against the revised sample metadata. Both sample projects loaded without warnings with their expected roots (`E001` and `E005`). Temporary copies with extra metadata loaded as well. The staged `main` tree matched the pre-PR source, test and preview paths.
+
+### 2026-12-20 - Phuc (Part B for Hoang)
+- AI: checked `part_b.md` against file 04, found that SD-02 did not show the single-baseline check (TC-B09) and that ABANDONED parameter locking was undecided.
+- Decision: Phuc. Parameters of COMPLETED and ABANDONED nodes are locked. SD-02 now checks `roots()` before creating a baseline.
+- Changed: `part_b.md`, UC-02 (E4), SD-02, TC-B10 added in files 02, 06, 07.

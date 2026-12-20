@@ -116,7 +116,7 @@ Researcher --> UC06
 - **E1 No project:** Show an error before processing a change.
 - **E2 Parent or edit target unavailable:** Show `NodeNotFoundError`.
 - **E3 Invalid input:** Reject blank title, blank or duplicate trimmed parameter names or invalid values. Validate duplicates before converting rows to a dictionary.
-- **E4 Completed parameters:** Reject a direct edit with `ParametersLockedError`. The researcher can branch to try a different setup.
+- **E4 Completed or abandoned parameters:** Reject a direct edit of a COMPLETED or ABANDONED node with `ParametersLockedError`. The researcher can branch to try a different setup.
 - **E5 Save fails:** Report the error and retain the previous active graph.
 
 ### Postconditions
@@ -124,8 +124,8 @@ Researcher --> UC06
 - Branching preserves the parent's parameter values, results and status.
 
 ### Related
-- Rules: completed parameters are locked. Branch takes one parent. Merge belongs to UC-03.
-- Tests: TC-B01 to TC-B09.
+- Rules: parameters of COMPLETED and ABANDONED nodes are locked. Branch takes one parent. Merge belongs to UC-03.
+- Tests: TC-B01 to TC-B10.
 - Classes: `NotebookService`, `ExperimentNode`, `ExperimentGraph`, `NodeStorageRepository`.
 
 ---

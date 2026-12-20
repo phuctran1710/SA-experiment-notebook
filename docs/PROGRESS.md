@@ -9,7 +9,8 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 
 - [x] Phuc - `design/parts/part_a.md` (UC-01, CRC, methods, sequence, TC-A01 to A14, decisions D1-D4)
 - [ ] Hoang - `design/parts/part_b.md` (move UC-02 and the rest into your own file; make `next_node_id` skip `reserved_ids`)
-- [ ] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, test rows TC-C) - **first priority**
+- [x] Anh - `design/parts/part_c.md` (UC-03 Merge, CRC, methods, sequence, tests) in PR #13
+- [x] Anh - split PR #13: design and docs to `main`, code stays on `part-c`
 - [x] Trang - `design/parts/part_d.md` (UC-04, UC-06, CRC, SD, TC-D01 to D13, state diagram)
 - [ ] Trang - answer the review points on `part_d.md`, then update the file
 - [x] An - `design/parts/part_e.md` (move UC-05 and CRC; add the sequence diagram and test rows TC-E)
