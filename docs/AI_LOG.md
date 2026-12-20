@@ -171,3 +171,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 ### 2026-12-20 - Phuc - Stage 2 task sheet
 - AI listed the stubs per part from `src/domain/` and wrote `docs/STAGE2_TASKS.md` (rules, common prompt, mutation check per part).
 - Decision: Phuc. Fixtures use only Part A code, so no part waits for another. Duy runs all tests and tags `m3-domain-verified` after PRs B to E.
+
+### 2026-12-20 - Phuc (Part B for Hoang) - OpenCode Build, Claude Sonnet 5.5 via OpenRouter
+- AI implemented the `# Part B` stubs (`ExperimentGraph.copy_for_update`, `add_node`; `ExperimentNode.branch_child`, `update_parameters`; `NotebookService.record_experiment`, `branch_experiment`, `update_experiment_parameters`, `_validate_parameter_rows`) and `tests/test_part_b.py` (TC-B01 to TC-B10).
+- Decision: Phuc. UC-02 E3 did not define an invalid parameter value. Parameter values must be simple (str, int, finite float, bool). Lists, dicts, None, NaN and inf are rejected with `InvalidExperimentInputError`. Reason: search and merge compare simple values, and sample projects use only simple values.
+- Accepted by Phuc: the one-baseline rule is in `record_experiment` (as SD-02 shows), not in `add_node`; branching is allowed from a node in any status; editing parameters replaces the whole set.
+- Human check: Phuc and Claude compared classes and methods with file 04 by script (all match; private helpers `_check_title`, `_save_and_publish` added).
+- Verification: `pytest -q` gives 26 passed. Mutation check: removing the parameter lock in `update_parameters` makes TC-B03 and TC-B10 fail; restored, all pass.
