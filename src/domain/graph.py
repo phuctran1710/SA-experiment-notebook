@@ -5,8 +5,15 @@ import copy
 import re
 from typing import Any
 
-from .errors import CycleDetectedError, InvalidExperimentInputError, MultipleRootsError, NodeNotFoundError
-from .node import ExperimentNode
+from .errors import (
+    CycleDetectedError,
+    IneligibleMergeParentError,
+    InvalidExperimentInputError,
+    MultipleRootsError,
+    NodeNotFoundError,
+    UnresolvedMergeConflictError,
+)
+from .node import ExperimentNode, NodeStatus
 from .report import LoadReport
 
 # Shorthand from the design note: dict[str, list[tuple[str, Any]]].
@@ -134,17 +141,55 @@ class ExperimentGraph:
     # Part C
     def add_edge(self, parent_id: str, child_id: str) -> None:
         """UC-03: Add a parent-child link; raise CycleDetectedError if it would make a loop."""
-        raise NotImplementedError
+        parent = self.get(parent_id)
+        child = self.get(child_id)
+        if self._would_create_cycle(parent_id, child_id):
+            raise CycleDetectedError(f"Link {parent_id} -> {child_id} would create a cycle")
+        if child_id not in parent.child_ids:
+            parent.child_ids.append(child_id)
+            child.parent_ids.append(parent_id)
 
     # Part C
     def preview_merge(self, parent_ids: list[str]) -> tuple[dict[str, Any], MergeConflicts]:
         """UC-03: Preview inherited parameters and conflicts for a merge."""
-        raise NotImplementedError
+        if len(parent_ids) < 2 or len(set(parent_ids)) != len(parent_ids):
+            raise InvalidExperimentInputError("Select at least two distinct parent experiments")
+
+        parents = [self.get(parent_id) for parent_id in parent_ids]
+        ineligible = [parent.node_id for parent in parents if parent.status is not NodeStatus.COMPLETED]
+        if ineligible:
+            raise IneligibleMergeParentError(ineligible)
+
+        candidates: MergeConflicts = {}
+        for parent in parents:
+            for key, value in parent.parameters.items():
+                candidates.setdefault(key, []).append((parent.node_id, value))
+
+        inherited: dict[str, Any] = {}
+        conflicts: MergeConflicts = {}
+        for key, options in candidates.items():
+            first_value = options[0][1]
+            if all(type(value) is type(first_value) and value == first_value for _, value in options):
+                inherited[key] = copy.deepcopy(first_value)
+            else:
+                conflicts[key] = copy.deepcopy(options)
+        return inherited, conflicts
 
     # Part C
     def resolve_merge_parameters(self, parent_ids: list[str], selections: dict[str, str]) -> dict[str, Any]:
         """UC-03: Return merged parameters once every conflict has a chosen value."""
-        raise NotImplementedError
+        inherited, conflicts = self.preview_merge(parent_ids)
+        unresolved: list[str] = []
+        for key, options in conflicts.items():
+            candidates = dict(options)
+            selected_parent = selections.get(key)
+            if selected_parent is None or selected_parent not in candidates:
+                unresolved.append(key)
+            else:
+                inherited[key] = candidates[selected_parent]
+        if unresolved:
+            raise UnresolvedMergeConflictError(unresolved)
+        return inherited
 
     # Part E
     def ancestors(self, node_id: str) -> list[ExperimentNode]:
