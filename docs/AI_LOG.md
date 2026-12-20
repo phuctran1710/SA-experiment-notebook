@@ -243,3 +243,13 @@ This log shows we understand what the AI did. It is also the raw material for th
 ### 2026-12-20 - Phuc - Final checks and tag m3 (Claude, Anthropic app)
 - Tag `m3-domain-verified` created by Phuc after `pytest -q` gave 113 passed on `main`. All five parts merged; no stubs left.
 - AI wrote `tools/check_uml.py` (UML-to-code check), `tools/check_ui.py` (UI has no rules) and `docs/FINAL_CHECKLIST.md`. Decision: Phuc. These are small helper scripts for the team, not part of the domain code.
+
+### 2026-12-20 - An (panel E) - Claude Code, Claude Sonnet 5.5 (claude-sonnet-5-5) - Build
+- Goal: `src/ui/panel_e.py` (UC-05, middle column) as in `docs/UI_LAYOUT.md` section 4.
+- Prompt (short): the common prompt of `docs/STAGE3_TASKS.md` for panel E (Mermaid graph colored by status, node click and dropdown call `state.select`, ancestor and descendant lists, *Clear selection*; only `NotebookService`, node details through `service.current_graph().get(id)`).
+- AI did: `build(service, state)` returns `redraw`; Mermaid `flowchart LR` with one class per node (status color, `_sel` magenta border, `_dim` opacity 0.35); titles escaped for Mermaid; every service call in `try/except` with `ui.notify`; empty states "Create or open a project" / "No experiments yet"; "<id> is the baseline" when there are no ancestors.
+- Files changed: `src/ui/panel_e.py` (new).
+- How I checked it: headless Edge with panel A + panel E on a copy of the sample projects. Clicked E004, E001, E002 in the graph, picked E003 in the dropdown, *Clear selection*, opened `resnet-baseline` and clicked E005: lineage lists, magenta border and dimming are correct each time. `pytest -q` passes.
+- Problems found and fixed: the first version wrote `class E002 st_completed,sel`; in Mermaid the comma separates node ids, so selected and dimmed nodes lost their colors. Status badges showed the default blue. The graph was very small. Sent back to the Build session; fixed and checked again in the browser.
+- Open point for An/Phuc: if `selected_id` points to a node that no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A already calls `state.select(None)` after opening a project).
+- Design change needed? No.
