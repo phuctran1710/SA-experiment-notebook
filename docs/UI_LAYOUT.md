@@ -65,6 +65,7 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
 | Selection | Selected node: magenta border `#e0115f`. Lineage: normal. Other nodes: dimmed (opacity 0.35) |
 | Errors | Wrap every service call in `try/except Exception as e` (the exceptions of the class diagram and storage errors); show `ui.notify(f"{type(e).__name__}: {e}", type="negative")`. Keep the form values so the researcher can fix them |
 | Success | `ui.notify("<what happened>", type="positive")`, for example "E005 saved as PLANNED" |
+| Search (panel D) | `NotebookService.search_experiments` raises `InvalidSearchCriteriaError` when no filter is active. When the researcher clears all filters, do NOT call search: show all experiments from `current_graph().all_nodes()`. Treat returned nodes as read-only |
 | Empty states | No project: "Create or open a project". Empty project: "No experiments yet". No search match: "No matching experiments" |
 | Labels | English, same words as the use cases: Record experiment, Branch, Merge, Start, Record metric, Complete, Abandon |
 
