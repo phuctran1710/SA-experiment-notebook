@@ -143,7 +143,7 @@ alt preparation succeeded
     note over S : Publish the staged graph
     S --> UI : saved node
     UI --> Researcher : show node and lineage
-  else storage error
+  else OSError
     S --> UI : error, retain previous active graph
   end
 else domain error
@@ -230,7 +230,7 @@ end
 
 S -> R : save_node(node)
 alt E6 - Save fails
-  R --> S : storage error
+  R --> S : OSError
   S --> UI : storage error
   note over S : Keep the active graph
 else Save succeeds
@@ -282,7 +282,7 @@ else Operation accepted
     note over S : Publish the working graph
     S --> UI : updated node
   else Save failed
-    R --> S : storage error
+    R --> S : OSError
     S --> UI : show error and retain the active graph
   end
 end
@@ -338,7 +338,7 @@ else Operation accepted
     note over S : Publish the working graph
     S --> UI : updated node
   else Save failed
-    R --> S : storage error
+    R --> S : OSError
     S --> UI : show error and retain the active graph
   end
 end
@@ -377,13 +377,13 @@ control GraphSearchEngine as E
 entity "Active ExperimentGraph" as G
 
 Researcher -> UI : Change a search filter
-UI -> S : search_experiments(status, parameter_name,\nmin_value, max_value, metric_name, threshold, keyword)
+UI -> S : search_experiments(status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
 S -> S : current_graph()
 
 alt No project is open
   S --> UI : NoOpenProjectError
 else Project is open
-  S -> E : search(graph, status, parameter_name,\nmin_value, max_value, metric_name, threshold, keyword)
+  S -> E : search(graph, status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
   alt Invalid filters
     E --> S : InvalidSearchCriteriaError
     S --> UI : show validation error

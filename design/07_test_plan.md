@@ -74,8 +74,8 @@ All tests run offline and only write inside pytest's `tmp_path`.
 | TC-D11 | Combine filters | E001 is COMPLETED with CNN in notes, E002 is COMPLETED without CNN, E003 is IN_PROGRESS with CNN | Filtering by COMPLETED and CNN returns only E001 | All active filters must match |
 | TC-D12 | Abandon a planned experiment | Abandon a PLANNED node with empty results and unset `executed_at` | Status becomes ABANDONED; results stay empty and `executed_at` stays unset | |
 | TC-D13 | Replace an existing metric | Record accuracy again on the same IN_PROGRESS node | The new metric replaces the previous value; status is unchanged | |
-| TC-D14 | Reject invalid metric data | Start an experiment and try to record an empty metric name or a non-finite/non-numeric value. | InvalidMetricError is raised and the metrics remain unchanged. | Metric input validation. |
-| TC-D15 | Reject invalid search criteria | Search with a minimum above its maximum or a threshold without a metric name. | InvalidSearchCriteriaError is raised and the graph remains unchanged. | Search criteria validation. |
+| TC-D14 | Reject invalid metric data | On an IN_PROGRESS node, try an empty metric name and try values `"0.95"`, `NaN`, `inf` and `-inf` with a valid name | Each attempt raises `InvalidMetricError` and leaves the metrics unchanged | Metric input validation |
+| TC-D15 | Reject invalid search criteria | Search with no criteria, a blank keyword alone, an incomplete numeric filter, or `parameter_min` above `parameter_max` | Each search raises `InvalidSearchCriteriaError` and leaves the graph unchanged | Search criteria validation |
 
 ## Part E - Explore lineage (UC-05; draft for owner review)
 
