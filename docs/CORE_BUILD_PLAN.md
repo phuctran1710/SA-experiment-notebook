@@ -1,0 +1,50 @@
+# Plan for the shared core (Phuc, Stage 2, Step 6)
+
+Run this only after the tag `m2-design-freeze` exists. No code in `src/` before that.
+
+## Goal
+Give every member a working base, so all five parts can build in parallel on the same files.
+
+## Idea: classes with stubs
+Some classes are used by several parts. For example `ExperimentNode` has methods from Part B (`branch_child`, `update_parameters`)
+and Part D (`start`, `record_metric`, `complete`, `abandon`). One class cannot live in five files.
+So the core creates **every class and every public method in `design/04_class_diagram.puml`**.
+- Methods that belong to Part A and the plain data fields are fully implemented.
+- Every other method is a stub: correct name and parameters, a docstring with its use case, and `raise NotImplementedError`.
+- Each stub has a comment `# Part B`, `# Part C`, `# Part D` or `# Part E` above it.
+- Each member later replaces only the stubs with their own letter. This keeps the code 1-to-1 with the UML.
+
+## What the core contains
+| File | Content |
+|---|---|
+| `src/domain/errors.py` | all exceptions from 04 |
+| `src/domain/models.py` | `NodeStatus`, `ExperimentNode` (fields, stubs for B and D methods) |
+| `src/domain/load_report.py` | `LoadReport` (with `reserved_ids`) |
+| `src/domain/graph.py` | `ExperimentGraph` (Part A methods done; the rest stubs) |
+| `src/domain/repository.py` | `NodeStorageRepository` (Part A, complete) |
+| `src/domain/service.py` | `NotebookService` (create, open, current graph done; the rest stubs) |
+| `src/domain/search.py` | `GraphSearchEngine` (stub) |
+| `tests/test_part_a.py` | tests TC-A01 to TC-A14 |
+
+## Prompt for OpenCode (BUILD mode)
+```text
+Read AGENTS.md, design/01_problem_brief.md, design/04_class_diagram.puml, docs/FILE_FORMAT.md and design/parts/part_a.md.
+Create the shared core in src/domain/ exactly as design/04_class_diagram.puml says (same class names, method names, parameters).
+- Implement fully: NodeStatus, ExperimentNode fields, LoadReport (including reserved_ids), NodeStorageRepository, the Part A methods of ExperimentGraph and NotebookService.
+- Every other public method: a stub with the signature from 04, a docstring naming its use case, and `raise NotImplementedError`.
+  Put a comment "# Part X" above each stub, where X is the part letter in the design.
+- Create tests/test_part_a.py with one test per row TC-A01 to TC-A14, named test_tc_axx_<short_name>, using tmp_path.
+- Do not add classes or public methods that are not in 04. Do not touch design/ or src/ui/.
+- Run pytest -q. Stub tests are not expected yet. Report anything in the design that looks wrong instead of changing it.
+```
+
+## Checks after the build (Phuc)
+1. Every class and method in 04 exists in the code, nothing extra (compare line by line).
+2. `pytest -q` passes for Part A.
+3. Mutation check: turn off the loop check in `ExperimentGraph.from_nodes`, TC-A09 must fail. Put it back.
+4. Add a line to `docs/AI_LOG.md`: what the AI did, what you decided, what you changed.
+5. Open a Pull Request, merge it, then post on Line: "Core is on main, pull now."
+
+## Open question for the team
+`docs/TEAM_ROADMAP.md` lists a separate code file per part (`experiments.py`, `merge.py`, ...).
+With the stub idea each member edits stubs inside the shared class files instead. Decide which way before Stage 2.

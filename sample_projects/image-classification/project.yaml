@@ -1,4 +1,2 @@
 schema_version: 1
 name: image-classification
-description: CNN vs ResNet on CIFAR-10 (demo data)
-created_at: '2026-12-13T14:00:00'

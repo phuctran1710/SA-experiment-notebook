@@ -54,6 +54,7 @@ else ok
     R -> R : _parse_file(path)
     alt broken file, unknown schema_version, or duplicate id
       R -> LR : add to skipped_files (file, reason)
+      R -> LR : add file name id to reserved_ids
     else ok
       R -> LR : add to loaded (node_id)
     end
@@ -72,7 +73,7 @@ else ok
     G --> S : graph
     S -> S : replace current repository and graph
     S --> UI : report
-    UI --> Researcher : draw Mermaid graph and show load report
+    UI --> Researcher : draw Mermaid graph, show load report and keep the skipped-files list visible
   end
 end
 @enduml
@@ -125,7 +126,13 @@ group Prepare change (abort on any error)
       S -> N : branch_child(node_id, title, overrides, author, code_file, equation, expected_outcome, notes)
       N --> S : planned child
     else record
-      note over S : Prepare a planned root with the allocated ID
+      S -> G : roots()
+      alt the project already has a baseline
+        G --> S : existing root
+        note over S : Reject with InvalidExperimentInputError (single-root rule)
+      else no baseline yet
+        note over S : Prepare a planned root with the allocated ID
+      end
     end
     S -> G : add_node(node)
   end
@@ -136,10 +143,261 @@ alt preparation succeeded
     note over S : Publish the staged graph
     S --> UI : saved node
     UI --> Researcher : show node and lineage
-  else storage error
+  else OSError
     S --> UI : error, retain previous active graph
   end
 else domain error
   S --> UI : error, retain previous active graph
+end
+@enduml
+
+@startuml SD-03a_preview_merge
+title SD-03a  UC-03 Preview Merge
+actor Researcher
+boundary "Merge dialog" as UI
+control NotebookService as S
+participant "ExperimentGraph (active)" as G
+
+Researcher -> UI : Select parents
+UI -> S : preview_merge(parent_ids)
+S -> S : current_graph()
+break E1 - No active project
+  S --> UI : NoOpenProjectError
+end
+
+S -> G : preview_merge(parent_ids)
+note over G : Resolve parent IDs and validate parent eligibility.\nCollect inherited values and conflicting candidates.
+alt E2, E3 or E7 - Invalid parent selection
+  G --> S : InvalidExperimentInputError, NodeNotFoundError or IneligibleMergeParentError
+  S --> UI : parent selection error
+  UI --> Researcher : Show what to correct
+else Valid parent selection
+  G --> S : inherited parameters and conflicts
+  S --> UI : project revision, inherited parameters and conflicts
+  UI --> Researcher : Show inherited parameters and candidate values
+  opt A3 - Researcher successfully switches project through UC-01
+    ref over UI, S : UC-01 Open or Switch Project
+    note over S : Advance the project revision after a successful switch
+    note over UI : Clear the preview and its unsubmitted choices
+  end
+end
+@enduml
+
+@startuml SD-03b_confirm_merge
+title SD-03b  UC-03 Confirm Merge
+actor Researcher
+boundary "Merge dialog" as UI
+control NotebookService as S
+participant "ExperimentGraph (active)" as G
+participant "ExperimentGraph (working copy)" as W
+participant NodeStorageRepository as R
+
+Researcher -> UI : Confirm title and conflict choices
+UI -> S : merge_experiments(project_revision, parent_ids, title, selections)
+S -> S : current_graph()
+break E1 - No active project
+  S --> UI : NoOpenProjectError
+end
+break E8 - Preview revision differs from active project revision
+  S --> UI : StaleMergePreviewError
+  UI --> Researcher : Start a new preview
+end
+
+S -> G : copy_for_update()
+G --> S : working graph
+S -> W : resolve_merge_parameters(parent_ids, selections)
+W -> W : preview_merge(parent_ids)
+break E2, E3 or E7 - Invalid parent selection
+  W --> S : InvalidExperimentInputError, NodeNotFoundError or IneligibleMergeParentError
+  S --> UI : parent selection error
+  UI --> Researcher : Show what to correct
+end
+break E4 - A conflict lacks a valid choice
+  W --> S : UnresolvedMergeConflictError(unresolved_keys)
+  S --> UI : unresolved keys
+  UI --> Researcher : Ask for those choices and retain other choices
+end
+
+W --> S : merged parameters
+S -> W : next_node_id()
+W --> S : new ID
+note over S : Prepare the new ExperimentNode in PLANNED\nwith empty results, no execution timestamp and selected parent IDs
+S -> W : add_node(node)
+break E5 - A candidate link fails the cycle guard
+  W --> S : CycleDetectedError
+  S --> UI : cycle error
+end
+
+S -> R : save_node(node)
+alt E6 - Save fails
+  R --> S : OSError
+  S --> UI : storage error
+  note over S : Keep the active graph
+else Save succeeds
+  R --> S : saved
+  note over S : Publish the working graph
+  S --> UI : saved experiment
+  UI --> Researcher : Show the new node and parent links
+end
+@enduml
+
+@startuml SD-04a_start_record_metric
+actor Researcher
+boundary NiceGUI as UI
+control NotebookService as S
+entity "Active ExperimentGraph" as G
+entity "Working ExperimentGraph" as W
+entity ExperimentNode as N
+participant NodeStorageRepository as R
+
+Researcher -> UI : Click Start or Record Metric
+alt Start
+  UI -> S : start_experiment(node_id)
+else Record Metric
+  UI -> S : record_metric(node_id, name, value)
+end
+
+S -> S : current_graph()
+S -> G : copy_for_update()
+G --> S : working graph
+S -> W : get(node_id)
+W --> S : working node
+
+alt Start
+  S -> N : start()
+  note right of N : Requires PLANNED
+else Record Metric
+  S -> N : record_metric(name, value)
+  note right of N : Requires IN_PROGRESS and a valid metric
+end
+
+alt Invalid state or metric
+  N --> S : domain error
+  S --> UI : show error
+else Operation accepted
+  N --> S : success
+  S -> R : save_node(node)
+  alt Save succeeded
+    R --> S : saved
+    note over S : Publish the working graph
+    S --> UI : updated node
+  else Save failed
+    R --> S : OSError
+    S --> UI : show error and retain the active graph
+  end
+end
+@enduml
+
+@startuml SD-04b_complete_abandon
+actor Researcher
+boundary NiceGUI as UI
+control NotebookService as S
+entity "Active ExperimentGraph" as G
+entity "Working ExperimentGraph" as W
+entity ExperimentNode as N
+participant NodeStorageRepository as R
+
+Researcher -> UI : Click Complete or Abandon
+alt Complete
+  UI -> S : complete_experiment(node_id)
+else Abandon
+  UI -> S : abandon_experiment(node_id)
+end
+
+S -> S : current_graph()
+S -> G : copy_for_update()
+G --> S : working graph
+S -> W : get(node_id)
+W --> S : working node
+
+alt Complete
+  S -> N : complete()
+  note right of N
+    Requires IN_PROGRESS and at least one metric.
+    Sets and locks executed_at on success.
+  end note
+else Abandon
+  S -> N : abandon()
+  note right of N
+    Requires PLANNED or IN_PROGRESS.
+    Retains existing results.
+  end note
+end
+
+alt Missing metric on completion
+  N --> S : MissingMetricError
+  S --> UI : show error and keep IN_PROGRESS
+else Invalid state
+  N --> S : InvalidStateTransitionError
+  S --> UI : show error
+else Operation accepted
+  N --> S : success
+  S -> R : save_node(node)
+  alt Save succeeded
+    R --> S : saved
+    note over S : Publish the working graph
+    S --> UI : updated node
+  else Save failed
+    R --> S : OSError
+    S --> UI : show error and retain the active graph
+  end
+end
+@enduml
+
+@startuml SD-05_explore_lineage
+title SD-05  UC-05 Explore Lineage
+actor Researcher
+boundary "NiceGUI (lineage)" as UI
+control NotebookService as S
+participant "ExperimentGraph (active)" as G
+
+Researcher -> UI : Select a node
+UI -> S : get_lineage(node_id)
+S -> S : current_graph()
+S -> G : ancestors(node_id)
+alt selected node is unknown
+  G --> S : NodeNotFoundError
+  S --> UI : NodeNotFoundError
+  UI --> Researcher : Show the error and clear the highlight
+else selected node exists
+  G --> S : ancestor nodes, nearest first and unique
+  S -> G : descendants(node_id)
+  G --> S : descendant nodes, nearest first and unique
+  note over S : Build Lineage from the selected and related IDs
+  S --> UI : Lineage
+  UI --> Researcher : Highlight the selection and its lineage
+end
+@enduml
+
+@startuml SD-06_search_filter
+actor Researcher
+boundary NiceGUI as UI
+control NotebookService as S
+control GraphSearchEngine as E
+entity "Active ExperimentGraph" as G
+
+Researcher -> UI : Change a search filter
+UI -> S : search_experiments(status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
+S -> S : current_graph()
+
+alt No project is open
+  S --> UI : NoOpenProjectError
+else Project is open
+  S -> E : search(graph, status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
+  alt Invalid filters
+    E --> S : InvalidSearchCriteriaError
+    S --> UI : show validation error
+  else Valid filters
+    E -> G : all_nodes()
+    G --> E : nodes in the active project
+    note over E : Include nodes that match every active filter
+    E --> S : matching nodes
+    S --> UI : matching nodes
+    alt No matches
+      UI --> Researcher : Show "No matching experiments"
+    else Matches found
+      UI --> Researcher : Display matching experiments
+    end
+  end
 end
 @enduml

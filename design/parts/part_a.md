@@ -32,7 +32,7 @@ It replaces the Part A text there. The only new rule is `reserved_ids` (decision
 3. The system reads every file in `nodes/` (YAML frontmatter + notes).
 4. The system rebuilds the graph: it connects each node to its `parent_ids`,
    rebuilds `child_ids`, and finds the roots (nodes with no parent).
-5. The system checks that the graph has no loop.
+5. The system checks that the graph has no loop and that a non-empty project has exactly one root.
 6. The loaded project replaces the project that was open.
 7. The system shows the graph and a load report (number of nodes, roots, skipped files).
    If files were skipped, the list of skipped files (file name and reason) stays visible on the screen until another project is opened.
@@ -40,7 +40,6 @@ It replaces the Part A text there. The only new rule is `reserved_ids` (decision
 ### Alternative flows
 - **A1 Switch project:** A project is already open and the researcher opens another one.
   Main flow B runs. Nothing is lost, because every change was already saved (AS-10).
-- **A2 Several roots:** In step B4 more than one root is found. All trees are shown in one graph.
 - **A3 Empty project:** There are no node files. An empty graph is shown. This is not an error.
 
 ### Exception flows
@@ -55,6 +54,7 @@ It replaces the Part A text there. The only new rule is `reserved_ids` (decision
   That link is removed and reported. The node still loads.
 - **E6 Loop in files (B5):** Hand-edited files make a loop. The system shows `CycleDetectedError`.
   Nothing is replaced. The old project stays open.
+- **E7 More than one root (B5):** Reject the project and report the root IDs. The previous project stays open.
 
 ### Postconditions
 - Exactly one project is open, and the graph in memory matches the files on disk.
@@ -231,7 +231,7 @@ note right : safe write: the old file is\nreplaced in one step
 | TC-A03 | Open a folder that is not a project | Folder without `project.yaml`, while P1 is open | `ProjectNotFoundError`; P1 is still open | |
 | TC-A04 | Save and reload one node | Node with every field filled, LaTeX in notes, non-English text | Every field is the same after reload | |
 | TC-A05 | Links are rebuilt | E1→E2, E1→E3, (E2, E3)→E4 saved; reopen | E1 children = [E2, E3]; E4 parents = [E2, E3] | rebuilding `child_ids` |
-| TC-A06 | Several roots | Two baselines, each with one child | `roots()` returns both baselines | |
+| TC-A06 | Reject a project with two roots | Open a project with two independent baselines while a valid project is active. | The open is refused and the valid project remains active. | The single-root load guard. |
 | TC-A07 | Broken YAML file | One file with bad frontmatter | Other nodes load; the file is in `skipped_files` | |
 | TC-A08 | Missing parent | E5 has parent "E99" | E5 loads as a root; link is in `removed_links` | |
 | TC-A09 | Loop in files | E1 parent E2, E2 parent E1; P1 open before | `CycleDetectedError`; P1 is still open | **loop check on load** |

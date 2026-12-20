@@ -7,12 +7,12 @@
 - `start() -> None`
   - Start a PLANNED experiment by changing its status to IN_PROGRESS.
 - `record_metric(name: str, value: float) -> None`
-  - Record or update a numeric metric while the experiment is IN_PROGRESS.
+  - Record or update a finite numeric metric while the experiment is IN_PROGRESS.
 - `complete() -> None`
   - Complete an IN_PROGRESS experiment only when `results` contains at least one metric.
   - Set `executed_at` when completion succeeds.
 - `abandon() -> None`
-  - Abandon an experiment in an allowed non-final state.
+  - Abandon a PLANNED or IN_PROGRESS experiment and lock its parameters.
 
 ### NotebookService
 
@@ -23,8 +23,8 @@
 - `search_experiments(
     status: NodeStatus | None = None,
     parameter_name: str | None = None,
-    min_value: float | None = None,
-    max_value: float | None = None,
+    parameter_min: float | None = None,
+    parameter_max: float | None = None,
     metric_name: str | None = None,
     threshold: float | None = None,
     keyword: str | None = None
@@ -33,12 +33,12 @@
 
 ### GraphSearchEngine
 
-- `search(
+- Static method `search(
     graph: ExperimentGraph,
     status: NodeStatus | None = None,
     parameter_name: str | None = None,
-    min_value: float | None = None,
-    max_value: float | None = None,
+    parameter_min: float | None = None,
+    parameter_max: float | None = None,
     metric_name: str | None = None,
     threshold: float | None = None,
     keyword: str | None = None
@@ -53,20 +53,20 @@
 - `MissingMetricError`
   - Completion was requested while `results` is empty.
 - `InvalidMetricError`
-  - Metric name or numeric value is invalid.
+  - The metric name is empty, or the value is non-numeric or non-finite (`NaN`, `inf`, or `-inf`).
 - `InvalidSearchCriteriaError`
-  - Search criteria are invalid, such as minimum exceeding maximum.
+  - Search has no active criteria, an incomplete numeric filter, a non-numeric or non-finite bound or threshold, or `parameter_min` greater than `parameter_max`.
 
 ## Existing exceptions to reuse
 
 - `NoOpenProjectError`
 - `NodeNotFoundError`
-
-## Decisions for review
+- `OSError`
+  - `NodeStorageRepository.save_node` propagates filesystem failures. `NotebookService` keeps the previous active graph.
 
 ## Design Decisions
 
-- A PLANNED or IN_PROGRESS experiment can be abandoned. Existing results are retained.
+- A PLANNED or IN_PROGRESS experiment can be abandoned. Existing results are retained and parameters are locked.
 - A successful completion sets and locks `executed_at`. A rejected completion leaves it unchanged.
 - Recording a metric with an existing name replaces its previous value while the experiment is IN_PROGRESS.
 - Search combines all active filters using AND. Parameter bounds are inclusive, metric thresholds use `>=`, and notes keyword matching is case-insensitive.
@@ -117,7 +117,7 @@ else Operation accepted
     note over S : Publish the working graph
     S --> UI : updated node
   else Save failed
-    R --> S : storage error
+    R --> S : OSError
     S --> UI : show error and retain the active graph
   end
 end
@@ -159,7 +159,7 @@ else Abandon
   S -> N : abandon()
   note right of N
     Requires PLANNED or IN_PROGRESS.
-    Retains existing results.
+    Retains existing results and locks parameters.
   end note
 end
 
@@ -177,7 +177,7 @@ else Operation accepted
     note over S : Publish the working graph
     S --> UI : updated node
   else Save failed
-    R --> S : storage error
+    R --> S : OSError
     S --> UI : show error and retain the active graph
   end
 end
@@ -195,13 +195,13 @@ control GraphSearchEngine as E
 entity "Active ExperimentGraph" as G
 
 Researcher -> UI : Change a search filter
-UI -> S : search_experiments(status, parameter_name,\nmin_value, max_value, metric_name, threshold, keyword)
+UI -> S : search_experiments(status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
 S -> S : current_graph()
 
 alt No project is open
   S --> UI : NoOpenProjectError
 else Project is open
-  S -> E : search(graph, status, parameter_name,\nmin_value, max_value, metric_name, threshold, keyword)
+  S -> E : GraphSearchEngine.search(graph, status, parameter_name,\nparameter_min, parameter_max, metric_name, threshold, keyword)
   alt Invalid filters
     E --> S : InvalidSearchCriteriaError
     S --> UI : show validation error
@@ -211,6 +211,7 @@ else Project is open
     note over E : Include nodes that match every active filter
     E --> S : matching nodes
     S --> UI : matching nodes
+    note over UI : Treat returned nodes as read-only
     alt No matches
       UI --> Researcher : Show "No matching experiments"
     else Matches found
@@ -237,7 +238,9 @@ end
 | TC-D10 | Filter by notes keyword | E001 notes contain `CNN model`; E002 notes contain `Baseline`; search for `cnn` | Only E001 matches | Case-insensitive notes search |
 | TC-D11 | Combine filters | E001 is COMPLETED with CNN in notes, E002 is COMPLETED without CNN, E003 is IN_PROGRESS with CNN | Filtering by COMPLETED and CNN returns only E001 | All active filters must match |
 | TC-D12 | Abandon a planned experiment | Abandon a PLANNED node with empty results and unset `executed_at` | Status becomes ABANDONED; results stay empty and `executed_at` stays unset | |
-| TC-D13 | Replace an existing metric | Record `accuracy = 0.98` on an IN_PROGRESS node with `accuracy = 0.95` | `results["accuracy"]` becomes `0.98`; status stays IN_PROGRESS | |
+| TC-D13 | Replace an existing metric | Record accuracy again on the same IN_PROGRESS node | The new metric replaces the previous value; status is unchanged | |
+| TC-D14 | Reject invalid metric data | On an IN_PROGRESS node, try an empty metric name and try values `"0.95"`, `NaN`, `inf` and `-inf` with a valid name | Each attempt raises `InvalidMetricError` and leaves the metrics unchanged | Metric input validation |
+| TC-D15 | Reject invalid search criteria | Search with no criteria, a blank keyword alone, an incomplete numeric filter, or `parameter_min` above `parameter_max` | Each search raises `InvalidSearchCriteriaError` and leaves the graph unchanged | Search criteria validation |
 
 ## State Diagram
 
@@ -262,12 +265,11 @@ note right of COMPLETED
 end note
 
 note right of ABANDONED
-  Final state. Recorded metrics are retained.
+  Final state. Parameters are locked and recorded metrics are retained.
 end note
 @enduml
 ```
 
-## Use Cases
 ## UC-04 Run & Record Results
 - **Actor:** Researcher
 - **Goal:** Start an experiment, record numeric metrics, and complete or abandon it.
@@ -289,7 +291,7 @@ end note
 ### Alternative flows
 - **A1 Continue an experiment:** If the experiment is already IN_PROGRESS, the researcher can record metrics or complete it.
 - **A2 Update a metric:** If the researcher enters a metric name already in `results`, the system updates its value.
-- **A3 Abandon an experiment:** The researcher chooses *Abandon* on a PLANNED or IN_PROGRESS experiment. The system changes its status to ABANDONED, retains recorded results and saves the node.
+- **A3 Abandon an experiment:** The researcher chooses *Abandon* on a PLANNED or IN_PROGRESS experiment. The system changes its status to ABANDONED, retains recorded results, locks parameters and saves the node.
 - **A4 Continue later:** An IN_PROGRESS experiment can be left and resumed later with its saved results.
 
 ### Exception flows
@@ -297,13 +299,13 @@ end note
 - **E2 Unknown node:** The system raises `NodeNotFoundError`.
 - **E3 Invalid state:** The system rejects the operation and raises `InvalidStateTransitionError`.
 - **E4 No metrics:** Completing an experiment with empty `results` raises `MissingMetricError`. The status stays IN_PROGRESS and `executed_at` stays unchanged.
-- **E5 Invalid metric:** An empty metric name or invalid numeric value raises `InvalidMetricError`.
-- **E6 Save failure:** The system reports the storage error and keeps the previous active graph.
+- **E5 Invalid metric:** An empty metric name, a non-numeric value, `NaN`, `inf` or `-inf` raises `InvalidMetricError`.
+- **E6 Save failure:** The system reports `OSError` and keeps the previous active graph.
 
 ### Postconditions
 - Successful changes are saved to the experiment's Markdown file.
 - A COMPLETED experiment has at least one metric.
-- COMPLETED and ABANDONED are final states.
+- COMPLETED and ABANDONED are final states with locked parameters.
 - A rejected operation leaves the previous experiment unchanged.
 
 ### Related
@@ -329,21 +331,21 @@ end note
 8. The researcher may select a result to inspect it or explore its lineage.
 
 ### Alternative flows
-- **A1 No filters:** The system returns all experiments in the current project.
-- **A2 No matches:** The system returns an empty list and displays "No matching experiments".
-- **A3 Clear filters:** The researcher clears the criteria and the system displays all experiments.
-- **A4 Missing parameter or metric:** A node without the requested parameter or metric is excluded.
-- **A5 Keyword search:** Matching ignores uppercase and lowercase differences.
-- **A6 Range boundaries:** Values equal to the minimum or maximum are included.
+- **A1 No matches:** The system returns an empty list and displays "No matching experiments".
+- **A2 Missing or invalid numeric data:** A node is excluded if the requested parameter or metric is missing, non-numeric or non-finite. Numeric strings and booleans are excluded.
+- **A3 Keyword search:** Matching ignores uppercase and lowercase differences.
+- **A4 Range boundaries:** Values equal to the minimum or maximum are included.
 
 ### Exception flows
 - **E1 No open project:** The system raises `NoOpenProjectError`.
 - **E2 Invalid range:** If minimum is greater than maximum, the system raises `InvalidSearchCriteriaError`.
-- **E3 Invalid criteria:** Invalid numeric input or a numeric filter without its parameter or metric name raises `InvalidSearchCriteriaError`.
+- **E3 Invalid criteria:** A parameter filter requires a name and at least one bound. A metric filter requires a name and a threshold. Incomplete filters and non-numeric or non-finite bounds or thresholds raise `InvalidSearchCriteriaError`.
+- **E4 No active criteria:** Calling search without criteria raises `InvalidSearchCriteriaError`. Blank keywords count as absent. Clearing all filters and submitting search takes this path.
 
 ### Postconditions
 - The displayed nodes match all active criteria.
 - Search uses only nodes in the current project.
+- The UI treats returned nodes as read-only and uses them to display search results.
 - The graph, node data and files are unchanged.
 
 ### Related
@@ -372,7 +374,7 @@ end note
 | Start a PLANNED experiment | |
 | Record numeric metrics while IN_PROGRESS | |
 | Require at least one metric before completion | |
-| Complete or abandon an experiment | NodeStatus |
+| Complete or abandon an experiment and lock its parameters | NodeStatus |
 | Set the execution timestamp when completing an experiment | |
 
 ### NotebookService (CT) - UC-04 and UC-06 responsibilities
@@ -383,4 +385,4 @@ end note
 | Delegate lifecycle operations to the selected node | ExperimentNode |
 | Save a changed node before publishing the working graph | NodeStorageRepository |
 | Coordinate search requests | GraphSearchEngine |
-| Return matching experiments or pass domain errors to the UI | GraphSearchEngine |
+| Return matching experiments for read-only display or pass domain errors to the UI | GraphSearchEngine |

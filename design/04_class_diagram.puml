@@ -1,6 +1,6 @@
 @startuml 04_class_diagram
 ' Owner: Part B (Hoang) merges this file.
-' Part A and the proposed Part B contract are included.
+' Integration draft for A–E owner review. Milestone M2 follows OpenCode Plan and team approval.
 ' These names are the contract for src/domain (see AGENTS.md section 4).
 hide empty members
 skinparam classAttributeIconSize 0
@@ -29,11 +29,16 @@ class ExperimentNode {
   +notes: str
   +branch_child(node_id: str, title: str, overrides: dict[str, Any], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode
   +update_parameters(parameters: dict[str, Any]) -> None
+  +start() -> None
+  +record_metric(name: str, value: float) -> None
+  +complete() -> None
+  +abandon() -> None
 }
 
 class ExperimentGraph {
   +project_name: str
   -nodes: dict[str, ExperimentNode]
+  -reserved_ids: list[str]
   +{static} from_nodes(project_name: str, nodes: list[ExperimentNode], report: LoadReport) -> ExperimentGraph
   +get(node_id: str) -> ExperimentNode
   +all_nodes() -> list[ExperimentNode]
@@ -44,7 +49,10 @@ class ExperimentGraph {
   +copy_for_update() -> ExperimentGraph
   +next_node_id() -> str
   +add_node(node: ExperimentNode) -> None
-  ' -- Part C adds merge methods here --
+  +preview_merge(parent_ids: list[str]) -> tuple[dict[str, Any], MergeConflicts]
+  +resolve_merge_parameters(parent_ids: list[str], selections: dict[str, str]) -> dict[str, Any]
+  +ancestors(node_id: str) -> list[ExperimentNode]
+  +descendants(node_id: str) -> list[ExperimentNode]
 }
 
 class NodeStorageRepository {
@@ -62,6 +70,7 @@ class NodeStorageRepository {
 class LoadReport {
   +loaded: list[str]
   +skipped_files: list[tuple[str, str]]
+  +reserved_ids: list[str]
   +removed_links: list[tuple[str, str]]
   +roots: list[str]
   +is_clean() -> bool
@@ -70,6 +79,7 @@ class LoadReport {
 class NotebookService {
   -repository: NodeStorageRepository | None
   -graph: ExperimentGraph | None
+  -project_revision: int
   +create_project(parent_dir: Path, name: str) -> LoadReport
   +open_project(project_dir: Path) -> LoadReport
   +current_graph() -> ExperimentGraph
@@ -77,11 +87,24 @@ class NotebookService {
   +branch_experiment(parent_id: str, title: str, override_rows: list[tuple[str, Any]], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode
   +update_experiment_parameters(node_id: str, parameter_rows: list[tuple[str, Any]]) -> ExperimentNode
   -_validate_parameter_rows(rows: list[tuple[str, Any]]) -> dict[str, Any]
-  ' -- Parts C, D, E add their operations here --
+  +preview_merge(parent_ids: list[str]) -> tuple[int, dict[str, Any], MergeConflicts]
+  +merge_experiments(project_revision: int, parent_ids: list[str], title: str, selections: dict[str, str]) -> ExperimentNode
+  +start_experiment(node_id: str) -> ExperimentNode
+  +record_metric(node_id: str, name: str, value: float) -> ExperimentNode
+  +complete_experiment(node_id: str) -> ExperimentNode
+  +abandon_experiment(node_id: str) -> ExperimentNode
+  +search_experiments(status: NodeStatus | None = None, parameter_name: str | None = None, parameter_min: float | None = None, parameter_max: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
+  +get_lineage(node_id: str) -> Lineage
 }
 
 class GraphSearchEngine {
-  ' -- Part D --
+  +{static} search(graph: ExperimentGraph, status: NodeStatus | None = None, parameter_name: str | None = None, parameter_min: float | None = None, parameter_max: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]
+}
+
+class Lineage {
+  +node_id: str
+  +ancestor_ids: list[str]
+  +descendant_ids: list[str]
 }
 
 class CycleDetectedError <<exception>>
@@ -92,12 +115,30 @@ class InvalidNodeFileError <<exception>>
 class ParametersLockedError <<exception>>
 class InvalidExperimentInputError <<exception>>
 class NoOpenProjectError <<exception>>
+class UnresolvedMergeConflictError <<exception>> {
+  +unresolved_keys: list[str]
+}
+class IneligibleMergeParentError <<exception>> {
+  +parent_ids: list[str]
+}
+class StaleMergePreviewError <<exception>>
+class InvalidStateTransitionError <<exception>>
+class MissingMetricError <<exception>>
+class InvalidMetricError <<exception>>
+class InvalidSearchCriteriaError <<exception>>
 
 note right of ExperimentGraph
   copy_for_update detaches nodes and mutable values.
   add_node validates ID and all parent IDs before updating links.
   next_node_id allocates an unused ID in the active project
-  following AS-9. Confirm with Part A how skipped files reserve IDs.
+  following AS-9 and skips IDs reserved by LoadReport.
+  MergeConflicts is shorthand for dict[str, list[tuple[str, Any]]].
+end note
+
+note right of NotebookService
+  Proposed UC-01/UC-03 contract: advance project_revision
+  after successful project switches. Reject stale Confirm
+  requests before looking up selected parent IDs.
 end note
 
 NotebookService --> "0..1" NodeStorageRepository
@@ -117,4 +158,13 @@ GraphSearchEngine ..> ExperimentGraph
 ExperimentNode ..> ParametersLockedError : raises
 NotebookService ..> InvalidExperimentInputError : raises
 NotebookService ..> NoOpenProjectError : raises
+NotebookService ..> GraphSearchEngine : delegates search
+NotebookService ..> Lineage : returns
+NotebookService ..> StaleMergePreviewError : raises
+ExperimentGraph ..> UnresolvedMergeConflictError : raises
+ExperimentGraph ..> IneligibleMergeParentError : raises
+ExperimentNode ..> InvalidStateTransitionError : raises
+ExperimentNode ..> MissingMetricError : raises
+ExperimentNode ..> InvalidMetricError : raises
+GraphSearchEngine ..> InvalidSearchCriteriaError : raises
 @enduml

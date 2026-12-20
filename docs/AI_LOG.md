@@ -42,3 +42,103 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Files changed: 02_use_cases.md, 03_crc_cards.md, 04_class_diagram.puml, 06_sequence_diagrams.puml, and 07_test_plan.md.
 - How I checked it: Compared the draft with the supplied design files and reviewed the edits on part-b.
 - Design change needed: Confirm the proposed method signatures and parameter-lock rules in the team review. OpenCode Plan Mode is pending.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Document UC-03 using the researcher's merge example and Anh's choices for unresolved conflicts.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Compared the E002, E003 and E004 sample files with the example, and checked the flow against the problem brief, shared use cases and file format.
+- Design review pending: Parameter keys missing from some parents, parent status eligibility, and identification of stale selections after a project switch.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Map the agreed UC-03 flow to CRC responsibilities and combine the graph duties described by Parts A, B and E.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Mapped UC-03 steps and exception flows to the CRC cards, and compared graph and service responsibilities with the shared UML, existing CRC cards and Part A's reserved-ID decision.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to inherit a parameter when its supplied values agree and start the UC-03 method inventory.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Updated the use case and graph CRC together, and compared the reused signatures and exceptions with the shared class diagram.
+- Design review pending: Parent status eligibility, preview context after switching projects, and the new preview and confirmation signatures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to restrict UC-03 parents to `COMPLETED` experiments.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Traced the eligibility guard through the Use Case, CRC, preview and confirmation contracts, and checked the statuses in the E002, E003 and E004 sample files.
+- Design review pending: Preview context after switching projects and the new preview and confirmation signatures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to cancel merge previews on successful project switches and draft the method signatures.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Traced successful switch, failed open and stale confirmation against Part A's project activation flow and the UC-03 CRC cards.
+- Design review pending: Proposed signatures, project revision integration with Part A and the exception types for E4, E7 and E8.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Record Anh's decision to use three dedicated exception types and express the agreed Preview and Confirm flows as sequence diagrams.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Compared the method messages with the shared or proposed signatures, traced the exception branches back to UC-03, and rendered both diagrams locally with PlantUML.
+- Design review pending: Integration of UC-03 signatures and exceptions into the shared class diagram, and project revision integration with Part A.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Turn the agreed UC-03 Main Flow, Alternative Flows and Exception Flows into domain test rows and demo checks.
+- Files changed: `design/parts/part_c.md`, `docs/AI_LOG.md`.
+- How I checked it: Matched TC-C01 to TC-C14 to the UC-03 flows, distinguished the live edge guard from Part A's load-time cycle check, and mapped both mutation checks to their expected failures.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Consolidate the CRC cards from Parts A–E into the shared file.
+- Files changed: `design/03_crc_cards.md`, `docs/AI_LOG.md`.
+- How I checked it: Covered UC-01 through UC-06, deduplicated cards for shared classes, and traced responsibilities to the part designs and shared Class Diagram.
+- Design review pending: Carry the reserved-ID, merge, lifecycle, lineage and search contracts into the shared Class Diagram during integration.
+
+### 2026-12-20 - Anh (Part C) - Codex - Chat
+- Goal: Assemble a team integration draft on part-c and track measurable outputs through design review, domain build, demo and submission.
+- Files changed: shared design files 02–07, integration copies of Parts B and E, the requirements traceability matrix and `docs/BRANCH_DELIVERY_TRACKER.md`.
+- How I checked it: Rendered all 13 diagrams with PlantUML, checked 59 domain method messages for class, method name and argument count, and verified six Use Cases, seven domain classes, 55 unique test rows and 11 traceability rows.
+- Review pending: Team ownership, stakeholder interview evidence, and the cross-part decisions in the tracker. OpenCode Plan and the official M2–M4 checkpoints are still pending.
+
+### 2026-12-20 - Anh (Part C) - Codex - Local preview
+- Goal: Provide a runnable NiceGUI website for browser testing of UC-01 through UC-06 in a separate local preview checkout based on `dc0bb05`.
+- Files changed: preview launcher, domain modules, NiceGUI page and styling, preview dependency list, and pytest suite.
+- How I checked it: Ran all 62 collected pytest cases, mapped all 55 planned IDs, exercised the six Use Cases through a real browser on a temporary workspace, and verified all five mutation failure-and-restoration pairs.
+- Preview-specific choices: Used `latex2mathml` for NiceGUI's LaTeX rendering and advanced the project revision after every successful project activation, including creation.
+- Milestone handoff: Formal OpenCode Plan audit, team M2–M4 tags and the live stakeholder demo remain separate from this functional preview.
+
+### 2026-12-20 - Anh (Part C) - Codex - Single-root preview
+- Goal: Apply one baseline per project, render the DAG top to bottom, and offer inherited parameter names with explicit custom-key creation.
+- Decisions from Anh: A project gets one root; the parameter dropdown in a child takes its options from the selected parent.
+- Data migration: Split E005 and E006 into the ResNet sample project and kept E004 unchanged. Backed up the active sample before moving any node files.
+- Verification: 63 pytest cases passed and cover 58 Test Case IDs. Browser checks exercised all six Use Cases plus the vertical graph, parameter dropdown, and inheritance of new custom keys. Seven isolated mutation runs failed with a guard removed and passed after restoration.
+- Course handoff: The single-baseline revision is implemented and documented in the local preview for team review before integration into the submission branch.
+
+### 2026-12-20 - Anh (Part C) - Codex - Preview publication
+- Goal: Publish the tested website preview and the manual QA checklist on `part-c` for Draft PR #13.
+- Files changed: Added the checklist workbook and updated the preview guide, README, and delivery tracker.
+- How I checked it: Fast-forwarded the reviewed preview commits, verified the workbook copy, and reran pytest against the publication checkout.
+- Milestone handoff: The published branch is a functional preview for review. The official OpenCode Plan result and course tags are separate checkpoints.
+
+### 2026-12-20 - An (Part E) - Claude Code (Claude Opus 5.5) - Chat
+- Goal: Stage 1 review of `design/parts/part_e.md` (drafted by Anh in PR #13), then Stage 3 docs `docs/UI_LAYOUT.md` and `docs/DEMO_SCRIPT.md`. No code.
+- Prompt (short): "Do An's part from the team plan; read the updated AGENTS.md first."
+- Files changed: design/parts/part_e.md, docs/UI_LAYOUT.md, docs/DEMO_SCRIPT.md, docs/PROGRESS.md, docs/AI_LOG.md.
+- part_e.md changes: copied UC-05 and the Part E CRC rows into the file (roadmap: "move UC-05 and CRC"); added E2 `NoOpenProjectError` to UC-05, SD-05 and the methods table, with TC-E07; reworded TC-E01/E02 because `Lineage` holds flat lists, not distance levels; A7 uses a *Clear selection* button; "root" wording changed to "baseline" (one root per project).
+- How I checked it: names compared with `design/04_class_diagram.puml` and TEAM_ROADMAP section 5; replayed every demo step against the preview code on branch `part-c` with a copy of the sample projects (IDs E005/E006, errors and lineage lists match the script); `pytest -q` on part-c: 63 passed.
+- Problems found: `get_lineage` without an open project raises `NoOpenProjectError` but the design did not say so (now E2 / TC-E07). TC-E07 still needs a test `test_tc_e07_*` when code is built after M2.
+- Design change needed: no (before M2). Shared file `design/02_use_cases.md` UC-05 is refreshed by Duy from this part file.
+- Human check: An reviewed and approved the four decisions: E2 `NoOpenProjectError` + TC-E07, three-column layout with the graph in the middle, *Clear selection* button (UC-05 A7), demo presenters and the 15-minute plan.
+- Earlier session (not logged before): the same tool built a JavaScript click-through prototype, demo videos and slides outside the repo, for rehearsal only. Nothing of it is in the repo.
+### 2026-12-20 - Anh (Part C) - Codex - PR #13 scope correction
+- Goal: Restore a design-only `main` before M2 after PR #13 brought the functional preview into `main` at `a820efe`.
+- Decision: Team. Each non-empty project has one root, and only `COMPLETED` nodes can be merge parents. `project.yaml` requires `schema_version` and `name`, with extra fields accepted without validation. Executable code stays on `part-c` through the design stage.
+- Scope: Retained the five part designs, shared documents and two sample projects on `main`. Restored the pre-PR source and test placeholders and removed the preview launcher, dependency file and run guide from `main`. The Part C preview remains available on `part-c`.
+- Verification: The preview suite passed all 63 cases against the revised sample metadata. Both sample projects loaded without warnings with their expected roots (`E001` and `E005`). Temporary copies with extra metadata loaded as well. The staged `main` tree matched the pre-PR source, test and preview paths.
+
+### 2026-12-20 - Phuc (Part B for Hoang)
+- AI: checked `part_b.md` against file 04, found that SD-02 did not show the single-baseline check (TC-B09) and that ABANDONED parameter locking was undecided.
+- Decision: Phuc. Parameters of COMPLETED and ABANDONED nodes are locked. SD-02 now checks `roots()` before creating a baseline.
+- Changed: `part_b.md`, UC-02 (E4), SD-02, TC-B10 added in files 02, 06, 07.
+
+### 2026-12-20 - Part D - Codex (GPT-6) - Design review
+- Goal: Revise the Part D specification for UC-04 and UC-06.
+- Files changed: design/parts/part_d.md and docs/AI_LOG.md.
+- Changes: Clarified lifecycle locks, metric and search validation, filesystem errors, and read-only handling of search results. Updated TC-D14 and TC-D15.
+- Verification: Reviewed the Part D signatures, diagrams, use cases and test cases together. The repo has no executable tests at this revision.
+- Design change: The proposed search signature and empty-filter behavior need to be reflected in the shared class diagram and use cases.
