@@ -23,16 +23,19 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
     def show_error(error: Exception) -> None:
         ui.notify(f"{type(error).__name__}: {error}", type="negative")
 
-    def run_action(operation: Callable[[], ExperimentNode]) -> None:
+    def run_action(operation: Callable[[], ExperimentNode], message: Callable[[ExperimentNode], str] | None = None) -> None:
         try:
             node = operation()
         except Exception as error:
             show_error(error)
             return
-        ui.notify(f"{node.node_id} saved as {node.status.value}", type="positive")
+        text = message(node) if message else f"{node.node_id} saved as {node.status.value}"
+        ui.notify(text, type="positive")
         state.refresh()
 
-    def redraw_search() -> bool:
+    def redraw_search(announce_errors: bool = False) -> bool:
+        """Redraw the result list. Only a Search click (announce_errors=True) shows an error toast,
+        so invalid filters left in the form do not pop up again when another panel redraws."""
         criteria = {
             "status": status_filter.value,
             "parameter_name": (parameter_name.value or "").strip() or None,
@@ -51,9 +54,10 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
             has_nodes = bool(graph.all_nodes())
         except Exception as error:
             results_box.clear()
-            show_error(error)
+            if announce_errors:
+                show_error(error)
             with results_box:
-                ui.label("Search could not be completed").classes("text-negative")
+                ui.label(f"Search could not be completed ({type(error).__name__}: {error})").classes("text-negative")
             return False
 
         results_box.clear()
@@ -70,7 +74,7 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
         return True
 
     def search() -> None:
-        if redraw_search():
+        if redraw_search(announce_errors=True):
             ui.notify("Search results updated", type="positive")
             state.refresh()
 
@@ -98,7 +102,8 @@ def build(service: NotebookService, state: UiState) -> Callable[[], None]:
                     ui.button(
                         "Record metric",
                         on_click=lambda: run_action(
-                            lambda: service.record_metric(state.selected_id, metric_input.value, metric_value.value)
+                            lambda: service.record_metric(state.selected_id, metric_input.value, metric_value.value),
+                            message=lambda node: f"{(metric_input.value or '').strip()} = {metric_value.value} recorded on {node.node_id}",
                         ),
                     )
                     with ui.row().classes("gap-2"):
