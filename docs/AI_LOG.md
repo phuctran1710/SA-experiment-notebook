@@ -244,6 +244,18 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Tag `m3-domain-verified` created by Phuc after `pytest -q` gave 113 passed on `main`. All five parts merged; no stubs left.
 - AI wrote `tools/check_uml.py` (UML-to-code check), `tools/check_ui.py` (UI has no rules) and `docs/FINAL_CHECKLIST.md`. Decision: Phuc. These are small helper scripts for the team, not part of the domain code.
 
+### 2026-12-20 - Trang (Part D UI) - Codex (GPT-6.1 Sol) - Build
+- Goal: Build the Run and Search tabs on branch panel-d following docs/STAGE3_TASKS.md and docs/UI_LAYOUT.md.
+- Model: Codex GPT-6.1 Sol, using the user's authorization for their own AI agent with GPT usage recorded.
+- Files changed: src/ui/panel_d.py, docs/AI_LOG.md.
+- AI work: Added build(service, state) returning redraw. Run delegates Start, Record metric, Complete and Abandon to the service for the shared selected node. Search provides status, parameter bounds, metric threshold and notes keyword filters with selectable results.
+- Human decision: With all filters empty, show current_graph().all_nodes() without calling search_experiments. Lifecycle rules remain delegated to the service. Errors keep form inputs and use the prescribed notifications. Successful changes refresh shared state.
+- Verification: Full pytest suite passed (113 tests). Two temporary UI smoke tests outside the repo passed using real NiceGUI elements and button callbacks, covering lifecycle actions, invalid-state errors, form preservation, filtered search, empty filters, clear filters, no matches, result selection, no project and empty project. Test data used pytest tmp_path.
+- Runner verification: A standalone NiceGUI page returned HTTP 200 with Run, Search and the no-project state. Browser visual inspection was not performed.
+- Environment: Installed the existing required NiceGUI and latex2mathml dependencies locally. No dependency files changed.
+- Integration: Updated from main after app.py was merged. Its existing Run & Search container loads panel_d without app changes. The integrated app returned HTTP 200 with panel D controls on explicit loopback port 8094. The default port 8080 was unreachable in the local environment. No browser visual inspection was performed.
+- Scope: No design, domain or other panel changes.
+
 ### 2026-12-20 - An (panel E) - Claude Code, Claude Sonnet 5.5 (claude-sonnet-5-5) - Build
 - Goal: `src/ui/panel_e.py` (UC-05, middle column) as in `docs/UI_LAYOUT.md` section 4.
 - Prompt (short): the common prompt of `docs/STAGE3_TASKS.md` for panel E (Mermaid graph colored by status, node click and dropdown call `state.select`, ancestor and descendant lists, *Clear selection*; only `NotebookService`, node details through `service.current_graph().get(id)`).
