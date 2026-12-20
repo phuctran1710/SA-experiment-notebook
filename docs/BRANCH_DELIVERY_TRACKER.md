@@ -3,12 +3,12 @@
 **Branch:** `part-c` · **Integration base:** `main` at `6fbc66e` ·
 **Demo on the README:** 22 December 2026.
 **Snapshot:** 20 December 2026, before the team design review.
-**Review:** [Draft PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13).
+**Integration review:** [PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13), merged at `a820efe`.
 
-This branch contains an integration draft for review. The team's M1 checkpoint
-and the M2–M4 tags are recorded when their acceptance criteria are met. Owners
-are based on the Team Roadmap. PR #12 proposes moving several integration
-responsibilities from Phuc to Duy; confirm the final split at design review.
+PR #13 contained both the integration design and the functional preview.
+The scope correction keeps the design, documentation, and sample projects on
+`main`, with the executable preview on `part-c`. The team's M1 checkpoint
+and M2–M4 tags are recorded when their acceptance criteria are met.
 
 ## Functional preview on part-c
 
@@ -20,7 +20,7 @@ temporary guard mutations failed as expected and passed after restoration.
 The [manual checklist](CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx)
 contains the 58 Test Cases and three UI checks.
 
-These results are for the functional preview in Draft PR #13. The scoreboard
+These results were recorded against the functional preview on `part-c`. The scoreboard
 below records the original design-review baseline; official milestone evidence
 is collected at the relevant course checkpoint.
 
@@ -28,7 +28,7 @@ is collected at the relevant course checkpoint.
 
 | Output | Measure | Branch evidence | Status |
 |---|---|---|---|
-| Publish integration draft | One remote review PR | 1/1 draft PR, with the Part C and integration design commits available on `origin/part-c`. | Done |
+| Publish integration draft | One remote review PR | PR #13 merged with the Part C and integration design. | Done |
 | Part designs | 5 part files, approved by their owners | 5/5 present. B is an integration copy of its existing shared work; E derives its sequence and test rows from UC-05 and needs owner review. | Review |
 | Requirements and CRC | 6 formal Use Cases and one card per domain class | 6/6 Use Cases, 7/7 CRC cards, and 11 traceability rows in `design/02_use_cases.md`, `design/03_crc_cards.md` and `docs/TRACEABILITY.md`. Stakeholder interview duration and Problem Brief sign-off still need evidence. | Review |
 | UML package | 1 Use Case, 1 Class, 1 State, and Sequence coverage for 6 Use Cases | 13/13 diagrams rendered locally: 3 overview/model diagrams and 10 Sequence Diagrams. A static check verified 59 domain method calls by class, name and argument count. | Verified locally |
@@ -58,9 +58,9 @@ is collected at the relevant course checkpoint.
 |---|---|---|
 | Problem Brief and 20-minute interview requirement | Duy | Confirm the interview record and approve `design/01_problem_brief.md`. The repo draft summarizes the interview but does not establish its duration. |
 | Branch and lineage integration | Hoang, An | Review the derived B/E parts. For UC-05 confirm the read-only data contract for the inspector and how NiceGUI obtains ancestor details through `NotebookService`. Confirm TC-E01–TC-E06. |
-| Project metadata | Phuc | Part A's D3 describes name and version only. The file-format example and sample include description and creation date. Confirm which keys the repository writes and which it accepts. |
+| Project metadata | Phuc | Team decision recorded. The sample files contain `schema_version` and `name`. The loader accepts extra keys without validating them. |
 | Project revision | Phuc, Anh | Confirm the hook for replacing an active project, including creating a new project while one is open. Show that a failed open retains the current project and that A → B → A rejects a Confirm from the first A session. |
-| Lifecycle and search exceptions | Trang | Confirm the lifecycle signatures and decide whether the domain plan needs separate cases for invalid metrics and invalid filter criteria, which are documented Exception Flows but lack dedicated rows in the 13 D cases. |
+| Lifecycle and search exceptions | Trang | Review TC-D14 (invalid metric) and TC-D15 (invalid search criteria) in `design/parts/part_d.md`, and confirm the lifecycle signatures. |
 | Layout and final ownership | Duy, Phuc | Confirm the PR #12 handoff and choose separate modules versus stubs in shared classes before Stage 1 Build. |
 
 ### Read-only Plan audit prompt

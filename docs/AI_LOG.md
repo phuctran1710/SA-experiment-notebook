@@ -114,3 +114,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Files changed: Added the checklist workbook and updated the preview guide, README, and delivery tracker.
 - How I checked it: Fast-forwarded the reviewed preview commits, verified the workbook copy, and reran pytest against the publication checkout.
 - Milestone handoff: The published branch is a functional preview for review. The official OpenCode Plan result and course tags are separate checkpoints.
+
+### 2026-12-20 - Anh (Part C) - Codex - PR #13 scope correction
+- Goal: Restore a design-only `main` before M2 after PR #13 brought the functional preview into `main` at `a820efe`.
+- Decision: Team. Each non-empty project has one root, and only `COMPLETED` nodes can be merge parents. `project.yaml` requires `schema_version` and `name`, with extra fields accepted without validation. Executable code stays on `part-c` through the design stage.
+- Scope: Retained the five part designs, shared documents and two sample projects on `main`. Restored the pre-PR source and test placeholders and removed the preview launcher, dependency file and run guide from `main`. The Part C preview remains available on `part-c`.
+- Verification: The preview suite passed all 63 cases against the revised sample metadata. Both sample projects loaded without warnings with their expected roots (`E001` and `E005`). Temporary copies with extra metadata loaded as well. The staged `main` tree matched the pre-PR source, test and preview paths.

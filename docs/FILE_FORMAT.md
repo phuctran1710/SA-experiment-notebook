@@ -13,11 +13,13 @@
 A full example is in `sample_projects/image-classification/`.
 
 ## project.yaml
+
+A project requires `schema_version` and `name`. The loader accepts extra keys
+such as `description` and `created_at` without validating their values.
+
 ```yaml
 schema_version: 1
 name: image-classification
-description: CNN vs ResNet on CIFAR-10
-created_at: '2026-12-13T14:00:00'
 ```
 
 ## nodes/<node_id>.md
