@@ -227,3 +227,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Mutation check: Temporarily removed the empty-results guard in ExperimentNode.complete. TC-D04 failed with DID NOT RAISE MissingMetricError (1 failed). Restored the original guard and reran Part D (57 passed).
 - Environment: Installed the existing required PyYAML dependency because the local Python environment lacked it. No dependency files changed.
 - Human decisions: Lifecycle, metric validation and search behavior follow the frozen design and the user's previous Part D review instructions. Design files were not edited.
+
+### 2026-12-20 - Anh (Part C) - Stage 3 Merge panel (Codex, GPT-6)
+- AI: Used Codex with GPT-6 for the UI build because Claude and Gemini were unavailable in this session. Added `src/ui/panel_c.py` with the `build(service, state)` and redraw interface used by Panels A and B.
+- Decisions implemented: Show the status of each parent candidate so the researcher can select completed experiments and rehearse the ineligible-parent error. Delegate eligibility, revision and conflict validation to `NotebookService`. Show inherited values and parent-sourced conflict choices, keep valid choices after a rejected Confirm, clear the preview on redraw, and refresh the app after saving.
+- Verification: `pytest -q` passed all 113 repository cases after pulling the Part D merge. A standalone NiceGUI user simulation with Panels A and C and temporary sample copies passed preview, partial confirmation and retry, invalid parent, successful merge, changed parent selection, failed project open, project switch with identical names and IDs, and a merge with no conflicts.
