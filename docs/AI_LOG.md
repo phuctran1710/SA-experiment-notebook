@@ -142,3 +142,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Changes: Clarified lifecycle locks, metric and search validation, filesystem errors, and read-only handling of search results. Updated TC-D14 and TC-D15.
 - Verification: Reviewed the Part D signatures, diagrams, use cases and test cases together. The repo has no executable tests at this revision.
 - Design change: The proposed search signature and empty-filter behavior need to be reflected in the shared class diagram and use cases.
+
+### 2026-12-20 - Phuc - OpenCode Plan-mode audit before `m2-design-freeze`
+- Tool and model: OpenCode, Plan mode (read-only), GPT-6.2 Sol Pro. Build model for later stages: Claude Sonnet 5.5 (different family).
+- Task: check AGENTS.md, design/01 to 07 and docs/TRACEABILITY.md for mismatches.
+- Result: all 60 explicit method calls in the sequence diagrams match file 04 (class, name, argument count). The audit also listed 15+ wording and coverage gaps.
+- Fixed now (PR "Fix Plan audit mismatches"): `MultipleRootsError` added (04, SD-01b, UC-01 E7, TC-A06); `removed_links` only for a missing parent; project switch advances `project_revision` and clears the merge preview; ABANDONED parameter lock in 05 and 03; TC-E07 added and traced; AS-4 and F6 wording; UC-05 synced with Part E; TC-A04, TC-B07, TC-D06, TC-D15 made stricter.
+- Not fixed, left as notes for Stage 2 (small or implementation detail): constructor arguments of `LoadReport` and error classes, lineage returning IDs only, extra test rows (unknown endpoint in `add_edge`, search edge cases, UC-04 exits), ID format in the test plan, traceability row wording.
