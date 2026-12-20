@@ -11,13 +11,13 @@ You work in your own files, so there are no Git conflicts and nobody waits for a
 ## 2. Who owns what
 | Part | Who | Design file | Code and tests | UI panel |
 |---|---|---|---|---|
-| A | Phuc | `design/parts/part_a.md` | `src/domain/service.py`, `repository.py`, `tests/test_part_a.py` | `src/ui/panel_a.py` (projects) |
-| B | Hoang | `design/parts/part_b.md` | `src/domain/experiments.py`, `tests/test_part_b.py` | `src/ui/panel_b.py` (form, branch) |
-| C | Anh | `design/parts/part_c.md` | `src/domain/merge.py`, `tests/test_part_c.py` | `src/ui/panel_c.py` (merge) |
-| D | Trang | `design/parts/part_d.md` | `src/domain/status.py`, `search.py`, `tests/test_part_d.py` | `src/ui/panel_d.py` (status, search) |
-| E | An | `design/parts/part_e.md` | `src/domain/lineage.py`, `tests/test_part_e.py` | `src/ui/panel_e.py` (graph view) |
+| A | Phuc | `design/parts/part_a.md` | Part A code in the core (`service.py`, `repository.py`, `graph.py`); `tests/test_part_a.py` | `src/ui/panel_a.py` (projects) |
+| B | Hoang | `design/parts/part_b.md` | stubs marked `# Part B` in `models.py`, `graph.py`, `service.py`; `tests/test_part_b.py` | `src/ui/panel_b.py` (form, branch) |
+| C | Anh | `design/parts/part_c.md` | stubs marked `# Part C` in `graph.py`, `service.py`; `tests/test_part_c.py` | `src/ui/panel_c.py` (merge) |
+| D | Trang | `design/parts/part_d.md` | stubs marked `# Part D` in `models.py`, `service.py`, and `search.py`; `tests/test_part_d.py` | `src/ui/panel_d.py` (status, search) |
+| E | An | `design/parts/part_e.md` | stubs marked `# Part E` in `graph.py`, `service.py`; `tests/test_part_e.py` | `src/ui/panel_e.py` (graph view) |
 
-Duy has no slice. Duy owns the problem brief, the merging and joining work (design files 02 to 07, the modules in `NotebookService`, the panels in `app.py`), the Plan-mode audit, the Git tags and the reflection.
+Duy has no slice. Duy owns the problem brief, the merging and joining work (design files 02 to 07, the panels in `app.py`), the Plan-mode audit, the Git tags and the reflection.
 Phuc owns the plan and the progress board (`docs/PROGRESS.md`), plus Part A and the shared core.
 
 ## 3. The order
@@ -46,7 +46,7 @@ A stage starts only when the one before it is done.
 6. Phuc runs OpenCode Build for the shared core only: `ExperimentNode`, `ExperimentGraph`, repository and an empty `NotebookService`. Phuc merges it. This is the only step everyone waits for.
 7. **In parallel.** Each person pulls main, runs OpenCode Build for their own module and test file only, and opens a PR. Prompt: *"Implement only <your module> and <your test file> from design/parts/part_x.md. Do not edit other files."*
 8. **In parallel.** Each person runs `pytest` on their own tests and does the mutation check on their own guard: turn it off, at least one test must fail, turn it back on.
-9. Duy connects the modules inside `NotebookService` and runs all tests. Failing tests go back to the owner of that part. When everything passes, Duy tags `m3-domain-verified`.
+9. Duy runs all tests after every part is merged (the parts are already connected through the shared classes; see `docs/CORE_BUILD_PLAN.md`). Failing tests go back to the owner of that part. When everything passes, Duy tags `m3-domain-verified`.
 
 | Guard | Owner |
 |---|---|

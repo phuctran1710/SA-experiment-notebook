@@ -149,3 +149,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Result: all 60 explicit method calls in the sequence diagrams match file 04 (class, name, argument count). The audit also listed 15+ wording and coverage gaps.
 - Fixed now (PR "Fix Plan audit mismatches"): `MultipleRootsError` added (04, SD-01b, UC-01 E7, TC-A06); `removed_links` only for a missing parent; project switch advances `project_revision` and clears the merge preview; ABANDONED parameter lock in 05 and 03; TC-E07 added and traced; AS-4 and F6 wording; UC-05 synced with Part E; TC-A04, TC-B07, TC-D06, TC-D15 made stricter.
 - Not fixed, left as notes for Stage 2 (small or implementation detail): constructor arguments of `LoadReport` and error classes, lineage returning IDs only, extra test rows (unknown endpoint in `add_edge`, search edge cases, UC-04 exits), ID format in the test plan, traceability row wording.
+
+### 2026-12-20 - Phuc - Core layout decision
+- AI: compared a separate code file per part with stubs inside the shared class files.
+- Decision: Phuc. Stubs inside the shared class files (keeps UML-to-code 1-to-1; each member edits only own stubs and own test file). Rules to avoid Git conflicts are in `docs/CORE_BUILD_PLAN.md`.
+- Changed: `docs/CORE_BUILD_PLAN.md`, `docs/TEAM_ROADMAP.md`.

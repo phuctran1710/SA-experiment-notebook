@@ -45,6 +45,14 @@ Create the shared core in src/domain/ exactly as design/04_class_diagram.puml sa
 4. Add a line to `docs/AI_LOG.md`: what the AI did, what you decided, what you changed.
 5. Open a Pull Request, merge it, then post on Line: "Core is on main, pull now."
 
-## Open question for the team
-`docs/TEAM_ROADMAP.md` lists a separate code file per part (`experiments.py`, `merge.py`, ...).
-With the stub idea each member edits stubs inside the shared class files instead. Decide which way before Stage 2.
+## Decision: stubs inside the shared class files (Phuc, with Anh's agreement as the second decider)
+We do **not** use a separate code file per part. Reasons:
+- The handout grades UML-to-code fidelity: one class in the UML must be one class in the code. `ExperimentNode` has methods from Parts B and D, so it cannot be split.
+- Each member still works alone: they replace only the stubs marked with their letter and write only their own test file (`tests/test_part_x.py`).
+
+Rules to avoid Git conflicts:
+1. In each class, order the methods by part letter (A, then B, C, D, E) with one blank line between methods.
+2. Edit only your own stubs. Never reformat or reorder a method that is not yours.
+3. Pull `main` before you start and again before you open your PR. Keep each PR small (your methods and your test file).
+4. If Git shows a conflict in a method that is not yours, keep the other person's version and tell Phuc.
+5. Duy does not need to "connect modules": everything is already connected through the shared classes. Duy runs all tests after the PRs are merged and tags `m3-domain-verified`.
