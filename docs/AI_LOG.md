@@ -179,6 +179,13 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Human check: Phuc and Claude compared classes and methods with file 04 by script (all match; private helpers `_check_title`, `_save_and_publish` added).
 - Verification: `pytest -q` gives 26 passed. Mutation check: removing the parameter lock in `update_parameters` makes TC-B03 and TC-B10 fail; restored, all pass.
 
+### 2026-12-20 - Anh (Part C) - Stage 2 build (Codex, GPT-6)
+- AI: Used Codex with GPT-6 for Build because Claude and Gemini were unavailable in this session. Implemented the five `# Part C` stubs and `tests/test_part_c.py`. The frozen design and other parts' methods were left as supplied by `main`.
+- Decisions implemented: Only distinct `COMPLETED` parents may merge. Preview shows the sources of conflicts. Confirm checks the project revision, requires each conflict choice, and publishes the working graph after a successful save.
+- Integration: Initially tested against the core with test-only stand-ins for the two pending Part B graph helpers. After pulling Part B from `main`, removed those stand-ins and ran the suite with the actual collaborators. The final service reuses the shared title validation and save/publish helpers.
+- Verification: `pytest -q` on Python 3.12 returned 49 passed, including 23 Part C cases covering the 14 IDs TC-C01–TC-C14.
+- Mutation checks: Disabling the `add_edge` cycle guard made TC-C09 fail with the expected missing `CycleDetectedError`. Disabling the unresolved-conflict guard made both TC-C08 cases fail with the expected missing `UnresolvedMergeConflictError`. The targeted tests and full suite passed after both guards were restored.
+
 ### 2026-12-20 - Phuc - Panel A and Stage 3 task sheet (Claude, Anthropic app)
 - AI wrote `src/ui/state.py` (`UiState`, from `docs/UI_LAYOUT.md`), `src/ui/panel_a.py` (UC-01: create, open, load report) and `docs/STAGE3_TASKS.md`.
 - Decision: Phuc. The skipped-files and removed-links lines stay visible after a failed open, because the old project stays open. Opening a project calls `state.select(None)` and `state.refresh()`.
