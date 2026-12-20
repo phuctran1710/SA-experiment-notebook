@@ -77,7 +77,7 @@ The stakeholder has not answered these yet. We use the answer on the right until
 
 | Question | Our answer for now |
 |---|---|
-| Is therea limit on the number of parents in a merge? | No limit; at least two (rule 6). |
-How are "output results" different from "metrics"? |	AS-11. |
-Can a merge use parents that are not finished? |	No (AS-12). |
-Should the experimenter's name be filled in automatically for each project? |	No; the field is optional (AS-7). |
+| Is there a limit on the number of parents in a merge? | No limit; at least two (rule 6). |
+| How are "output results" different from "metrics"? | AS-11. |
+| Can a merge use parents that are not finished? | No (AS-12). |
+| Should the experimenter's name be filled in automatically for each project? | No; the field is optional (AS-7). |
