@@ -70,8 +70,9 @@ src/ui/app.py  ->  NotebookService  ->  domain classes (graph, node)  and  NodeS
 - Phase 2: PLAN mode only (read-only). Check that all design files agree with each other and with this file.
 - Phase 3: BUILD stage 1. Create `src/domain/` and `tests/` only.
 - Phase 4: BUILD stage 2. Create `src/ui/app.py` only.
-- Provider: GitHub Copilot. Build model: Claude Sonnet. Plan (audit) model: a different
-  family (GPT or Gemini), so the check is independent.
+- Build model: Claude Sonnet 5.5 (Anthropic API, or GitHub Copilot). Plan (audit) model: a different
+  family (GPT or Gemini), so the check is independent. The Plan audit before `m2-design-freeze` used GPT-6.2 Sol Pro.
+- A Build session must use the Build model. If the active model is not Claude, stop and switch (`/models`) before building.
 - Write every AI session in `docs/AI_LOG.md`.
 
 ## 9. Git

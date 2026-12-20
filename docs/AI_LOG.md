@@ -154,3 +154,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - AI: compared a separate code file per part with stubs inside the shared class files.
 - Decision: Phuc. Stubs inside the shared class files (keeps UML-to-code 1-to-1; each member edits only own stubs and own test file). Rules to avoid Git conflicts are in `docs/CORE_BUILD_PLAN.md`.
 - Changed: `docs/CORE_BUILD_PLAN.md`, `docs/TEAM_ROADMAP.md`.
+
+### 2026-12-20 - Phuc - Core preflight decisions
+- AI (OpenCode Build session) stopped and asked two questions before writing code: who builds `next_node_id` (TC-A14), and whether the session model matched the build rules.
+- Decision: Phuc. `next_node_id` is built in the core. The Build session must use Claude Sonnet 5.5. The first session ran on GPT by mistake, so it was stopped and not used.
+- Changed: `AGENTS.md` (section 8), `docs/CORE_BUILD_PLAN.md`.
