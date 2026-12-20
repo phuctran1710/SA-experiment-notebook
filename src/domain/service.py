@@ -109,4 +109,11 @@ class NotebookService:
     # Part E
     def get_lineage(self, node_id: str) -> Lineage:
         """UC-05: Return the ancestors and descendants of a node."""
-        raise NotImplementedError
+        graph = self.current_graph()
+        ancestors = graph.ancestors(node_id)
+        descendants = graph.descendants(node_id)
+        return Lineage(
+            node_id=node_id,
+            ancestor_ids=[n.node_id for n in ancestors],
+            descendant_ids=[n.node_id for n in descendants],
+        )
