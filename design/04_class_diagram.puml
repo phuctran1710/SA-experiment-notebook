@@ -121,6 +121,9 @@ class UnresolvedMergeConflictError <<exception>> {
 class IneligibleMergeParentError <<exception>> {
   +parent_ids: list[str]
 }
+class MultipleRootsError <<exception>> {
+  +root_ids: list[str]
+}
 class StaleMergePreviewError <<exception>>
 class InvalidStateTransitionError <<exception>>
 class MissingMetricError <<exception>>
@@ -153,6 +156,7 @@ NodeStorageRepository ..> ProjectNotFoundError : raises
 NodeStorageRepository ..> ProjectAlreadyExistsError : raises
 ExperimentGraph ..> LoadReport : fills
 ExperimentGraph ..> CycleDetectedError : raises
+ExperimentGraph ..> MultipleRootsError : raises
 ExperimentGraph ..> NodeNotFoundError : raises
 GraphSearchEngine ..> ExperimentGraph
 ExperimentNode ..> ParametersLockedError : raises

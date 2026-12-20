@@ -23,7 +23,7 @@
 | F3 | An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. |
 | F4 |An experiment can come from two or more earlier experiments; the researcher decides. It inherits their parameters, and these may clash. | A node can have several parents, so the graph is a DAG, not a tree. UC-03 Merge: every clash must be settled. |
 | F5 | The researcher wants to keep records, see which experiment came after which, and see it as a picture. | Mermaid graph. UC-05 Explore Lineage. |
-| F6 | Only one project is open at a time. Opening another project replaces it. | `NotebookService` holds exactly one open project. |
+| F6 | Only one project is open at a time. Opening another project replaces it. | `NotebookService` holds at most one open project (none before the first open). |
 | F7 | A project is mostly one big tree, but it can also have extra trees or single nodes without parents. | Team decision AS-3: one baseline per project; extra trees go in separate projects. |
 | F8 | Store the name of the code file, not the code itself, so each result stays attached to its program. | Field `code_file` (name only). Storing code is out of scope. |
 | F9 | One user only . | No login, no roles, no editing by several people. |
@@ -41,7 +41,7 @@ The interview was short, so the team decided these points itself.
 | AS-1 | Status names are PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. | Main handout text; we need at least 4 states. |
 | AS-2 | ABANDONED is final. To try again, branch a new node. | History stays honest; fits "change direction". |
 | AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | Independent baselines belong in separate projects. A merge can still have several parents in the same DAG. |
-| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter with the same value in every parent, or given by only one parent, is inherited without asking. | Clear and testable rule. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
+| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter is inherited without asking when every parent that has it gives the same value (this includes a parameter given by only one parent). | Clear and testable rule. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
 | AS-5 | Broken files and links to missing parents are skipped and reported. A broken file still reserves its node id (reserved_ids). A loop stops the opening. | Hand-edited files must not crash the app. A new node must never overwrite a file that can still be repaired. A loop breaks the DAG. |
 | AS-6 | `project.yaml` holds project info only. Links come from `parent_ids` in node files. | One source of truth for links. |
 | AS-7 | `author`, `code_file`, `equation` and `expected_outcome` may be empty.| F3 and F8 ask for them, but a planned experiment may not have a script or an expected result yet. |

@@ -19,5 +19,6 @@ end note
 
 note right of ABANDONED
   Final state. Recorded metrics are retained.
+  Parameters are locked. executed_at stays unset.
 end note
 @enduml

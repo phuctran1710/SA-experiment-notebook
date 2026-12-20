@@ -54,7 +54,7 @@ derived `child_ids`, `parameters`, `results` and `notes`.
 | Does | Collaborators |
 |---|---|
 | Create a `PLANNED` child with one parent ID, an independent copy of the parent's parameters with any overrides applied, empty results, and an unset execution timestamp (UC-02). | `NotebookService`, `ExperimentGraph` |
-| Reject direct parameter changes after reaching `COMPLETED` (UC-02). | `NotebookService`, `NodeStatus` |
+| Reject direct parameter changes after reaching `COMPLETED` or `ABANDONED` (UC-02). | `NotebookService`, `NodeStatus` |
 | Provide source parameters for comparison. A new merge node holds its own merged parameters, multiple parent IDs, `PLANNED` status, empty results, and an unset execution timestamp (UC-03). | `ExperimentGraph`, `NotebookService` |
 | Start a `PLANNED` experiment and record or update a valid numeric metric while `IN_PROGRESS` (UC-04). | `NotebookService`, `NodeStatus` |
 | Complete an `IN_PROGRESS` experiment when results contain at least one metric. Set and lock the execution timestamp on completion (UC-04). | `NotebookService`, `NodeStatus` |

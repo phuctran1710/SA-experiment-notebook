@@ -76,7 +76,7 @@ Researcher --> UC06
   That link is removed and reported. The node still loads.
 - **E6 Loop in files (B5):** Hand-edited files make a loop. The system shows `CycleDetectedError`.
   Nothing is replaced. The old project stays open.
-- **E7 More than one root (B5):** Reject the project and report the root IDs. The previous project stays open.
+- **E7 More than one root (B5):** Reject the project with `MultipleRootsError` and report the root IDs. The previous project stays open.
 
 ### Postconditions
 - Exactly one project is open, and the graph in memory matches the files on disk.
@@ -260,7 +260,7 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
    Each descendant is listed once.
 6. The system returns a `Lineage`: X, the ancestors (nearest first) and the descendants (nearest first).
 7. The UI highlights X, its ancestors and its descendants on the graph. Other nodes are dimmed.
-   Next to the graph it lists the ancestors with their status, parameters and results.
+   Next to the graph it lists the ancestors and the descendants with their status, parameters and results.
 8. The researcher reads the lineage and decides what to do next: branch from X (UC-02),
    merge X with another node (UC-03), or mark X as abandoned (UC-04).
 
@@ -275,12 +275,14 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
   with their status color. History is never hidden (AS-2).
 - **A6 Pick another node:** The researcher clicks node Y. The flow starts again from step 2
   and the old highlight is replaced.
-- **A7 Clear the selection:** The researcher clicks the empty background. Nothing is highlighted.
+- **A7 Clear the selection:** The researcher presses the Clear selection button. Nothing is highlighted.
 
 ### Exception flows
 - **E1 Unknown node (step 3):** X is not in the open project (for example the UI still shows an
   old id after switching projects). The system raises `NodeNotFoundError`. The UI shows the
   error and nothing is highlighted.
+- **E2 No open project (step 3):** No project is open. The system raises `NoOpenProjectError`. The UI shows
+  the error. Nothing is written.
 
 ### Postconditions
 - Nothing is changed: no node, link or file is written. Exploring lineage is read-only.
@@ -289,7 +291,7 @@ The sample project records this outcome as E004 with `parent_ids: [E002, E003]` 
 ### Related
 - Rules: the graph has no loops (checked in UC-01 and UC-03), so following parents or children
   always stops; `child_ids` is rebuilt on load (UC-01), so descendants are correct after reopening.
-- Tests: TC-E01 to TC-E06 (integration draft for Part E review).
+- Tests: TC-E01 to TC-E07 (integration draft for Part E review).
 - Classes: `NotebookService.get_lineage`, `ExperimentGraph.ancestors`, `ExperimentGraph.descendants`,
   `Lineage`.
 - Optional extras, only if M3 is done early (roadmap section 6): parameter diff with the parent;

@@ -19,7 +19,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 
 ## Stage 1b - Merge and freeze (Duy)
 - [x] Files 02 to 07 are in sync with the five part files; commit `M1: Problem brief, Use Cases, CRC` (Phuc)
-- [ ] Duy - run the Plan-mode audit and post the mismatches on Line
+- [x] Phuc - Plan-mode audit done (GPT-6.2 Sol Pro); real mismatches fixed, rest logged in docs/AI_LOG.md
 - [ ] Everyone - fix the mismatches in your own part file
 - [ ] Duy - tag `m2-design-freeze`
 
