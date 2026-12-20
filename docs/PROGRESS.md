@@ -48,9 +48,9 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 - [x] Phuc - panel A (projects)
 - [x] Hoang - panel B (form, branch) (written by Phuc)
 - [x] Anh - panel C (merge)
-- [ ] Trang - panel D (status, search)
+- [x] Trang - panel D (status, search)
 - [x] An - panel E (graph view)
-- [ ] Duy - join the panels in `src/ui/app.py`
+- [x] Duy - join the panels in `src/ui/app.py`
 - [ ] Everyone - demo rehearsal, including error cases
 - [ ] Everyone - one reflection paragraph
 - [ ] Duy - merge the 2-page reflection and tag `m4-final-submission`

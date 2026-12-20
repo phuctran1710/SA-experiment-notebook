@@ -265,3 +265,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Problems found and fixed: the first version wrote `class E002 st_completed,sel`; in Mermaid the comma separates node ids, so selected and dimmed nodes lost their colors. Status badges showed the default blue. The graph was very small. Sent back to the Build session; fixed and checked again in the browser.
 - Open point for An/Phuc: if `selected_id` points to a node that no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A already calls `state.select(None)` after opening a project).
 - Design change needed? No.
+
+### 2026-12-20 - Phuc - Review of panel D and app.py (Claude, Anthropic app)
+- Checked Trang's panel D (PR #53) and Duy's `src/ui/app.py` with throwaway NiceGUI user tests: Run tab (invalid Complete, Start, missing metric, Record metric, Complete, invalid Abandon), the full page (open a sample project, header text) and every panel with no project open.
+- Found and fixed (Phuc): (1) panel D showed a red `NoOpenProjectError` toast on every redraw when no project was open; now it shows only the empty message. (2) panel D printed "?" between node id and title; now " - ". (3) `app.py` reads `state.report` for the skipped-files count but panel A never set it, so the header never showed "skipped"; `UiState.report` added and panel A sets it.
+- Verification: all tests pass; `tools/check_ui.py` and `tools/check_uml.py` print OK.
