@@ -227,3 +227,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Mutation check: Temporarily removed the empty-results guard in ExperimentNode.complete. TC-D04 failed with DID NOT RAISE MissingMetricError (1 failed). Restored the original guard and reran Part D (57 passed).
 - Environment: Installed the existing required PyYAML dependency because the local Python environment lacked it. No dependency files changed.
 - Human decisions: Lifecycle, metric validation and search behavior follow the frozen design and the user's previous Part D review instructions. Design files were not edited.
+
+### 2026-12-20 - Phuc - Final checks and tag m3 (Claude, Anthropic app)
+- Tag `m3-domain-verified` created by Phuc after `pytest -q` gave 113 passed on `main`. All five parts merged; no stubs left.
+- AI wrote `tools/check_uml.py` (UML-to-code check), `tools/check_ui.py` (UI has no rules) and `docs/FINAL_CHECKLIST.md`. Decision: Phuc. These are small helper scripts for the team, not part of the domain code.
