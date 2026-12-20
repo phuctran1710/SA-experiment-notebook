@@ -151,27 +151,42 @@ class NotebookService:
     # Part D
     def start_experiment(self, node_id: str) -> ExperimentNode:
         """UC-04: Start a PLANNED experiment."""
-        raise NotImplementedError
+        working = self.current_graph().copy_for_update()
+        node = working.get(node_id)
+        node.start()
+        return self._save_and_publish(node, working)
 
     # Part D
     def record_metric(self, node_id: str, name: str, value: float) -> ExperimentNode:
         """UC-04: Record a numeric metric on an IN_PROGRESS experiment."""
-        raise NotImplementedError
+        working = self.current_graph().copy_for_update()
+        node = working.get(node_id)
+        node.record_metric(name, value)
+        return self._save_and_publish(node, working)
 
     # Part D
     def complete_experiment(self, node_id: str) -> ExperimentNode:
         """UC-04: Complete an IN_PROGRESS experiment that has a metric."""
-        raise NotImplementedError
+        working = self.current_graph().copy_for_update()
+        node = working.get(node_id)
+        node.complete()
+        return self._save_and_publish(node, working)
 
     # Part D
     def abandon_experiment(self, node_id: str) -> ExperimentNode:
         """UC-04: Abandon a PLANNED or IN_PROGRESS experiment."""
-        raise NotImplementedError
+        working = self.current_graph().copy_for_update()
+        node = working.get(node_id)
+        node.abandon()
+        return self._save_and_publish(node, working)
 
     # Part D
     def search_experiments(self, status: NodeStatus | None = None, parameter_name: str | None = None, parameter_min: float | None = None, parameter_max: float | None = None, metric_name: str | None = None, threshold: float | None = None, keyword: str | None = None) -> list[ExperimentNode]:
         """UC-06: Search the open project with the given filters."""
-        raise NotImplementedError
+        return GraphSearchEngine.search(
+            self.current_graph(), status, parameter_name, parameter_min,
+            parameter_max, metric_name, threshold, keyword,
+        )
 
     # Part E
     def get_lineage(self, node_id: str) -> Lineage:
