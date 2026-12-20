@@ -47,7 +47,7 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 - [x] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
 - [x] Phuc - panel A (projects)
 - [x] Hoang - panel B (form, branch) (written by Phuc)
-- [ ] Anh - panel C (merge)
+- [x] Anh - panel C (merge)
 - [ ] Trang - panel D (status, search)
 - [ ] An - panel E (graph view)
 - [ ] Duy - join the panels in `src/ui/app.py`
