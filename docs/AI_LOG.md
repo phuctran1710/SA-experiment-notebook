@@ -279,3 +279,18 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Limits: The computer-use skill requires node_repl, which was unavailable. Automatic approval review rejected both a remote-debug Chrome launch and ordinary Start-Process of the localhost URL with the reason "blocked by policy". Browser interaction and visual rehearsal remain pending. The actual app process was left running for the user.
 - Verification: tools/check_ui.py and tools/check_uml.py passed. Full pytest result is recorded in the PR.
 - Reflection: Drafted 176 words in English to match Phuc's template, crediting the AI, the user's Part D decisions, mutation evidence, team review corrections and the remaining visual check. Trang should verify the first-person draft before submitting it.
+
+### 2026-12-20 - Duy - Claude (chat), Claude Opus 5.5 - Demo run and fixes
+- Goal: run `docs/DEMO_SCRIPT.md` on the real app (fresh `demo/` copy, twice), then fix what failed.
+- Decision: Duy, with the team's agreement: fix every problem found; the graph drawing (bug 3) is explained in the script, not changed.
+- Problems found in the first run and the fix:
+  1. Panel D (Trang): after the invalid search (min > max), every later redraw showed `InvalidSearchCriteriaError` again (for example when An clicked a node). Fix: the error toast appears only when *Search* is clicked; a redraw only shows the red line.
+  2. Script step 4 (An): the merge panel starts from the selected node, so after step 3 it already held E001 and the merge would get three parents. Fix: step 4 now clicks E002 first, then adds E003; the ineligible case clicks E005, then adds E002.
+  3. Graph (An): Mermaid draws the E003 -> E004 link behind the E002 box. No code change; the script has the explanation (E003 has one parent, E001; the lineage list shows it).
+  4. Panel D (Trang): *Record metric* showed the same text as *Start* ("E005 saved as IN_PROGRESS"), so no new message appeared. Fix: "accuracy = 0.88 recorded on E005".
+  5. `src/ui/state.py` and `src/ui/panel_a.py` had the `report` line twice after two PRs added it. Removed one each.
+  6. Script step 0 now gives the start command: `python -m src.ui.app`, http://localhost:8080.
+  7. `demo/` added to `.gitignore`, so a rehearsal copy is never committed.
+- Also added `docs/INTERVIEW.md` (interview evidence). The transcript was made with Whisper large-v3-turbo (second reading: Whisper small); Duy checks it and fills in the two `[Duy: ...]` lines.
+- How we checked it: three more runs of the whole script on fresh copies, 0 problems; the invalid search followed by node clicks and a project switch shows no extra error; `pytest -q` 113 passed; `tools/check_ui.py` and `tools/check_uml.py` OK; every TC row has a test.
+- Note: AGENTS.md section 8 names Claude Sonnet 5.5; this session used Claude Opus 5.5 under the own-agent rule in `docs/STAGE2_TASKS.md`. No file in `design/` or `src/domain/` was changed.
