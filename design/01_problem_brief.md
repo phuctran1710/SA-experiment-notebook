@@ -1,32 +1,39 @@
 # 01 - Problem Brief
+ Owner: Duy (team lead). First draft by Phuc.
 
-Draft by Part A (Phuc). The team lead (Duy) finalizes it.
+ Interview Record:
+-Stakeholder: the course instructor, acting as an AI researcher.
+-Date: December 12th 2026. Length: 6 min 31 s (audio recording).
+-Other input: points the instructor gave to the whole class (marked Class below).
 
 ## 1. Stakeholder and problem
 - **Stakeholder:** an AI researcher who tunes models by changing hyperparameters and checking the results.
 - **Problem:** in a normal (linear) notebook you cannot see where an experiment came from.
   Branches (one baseline, many variations) and merges (two experiments combined) get lost.
   Experiments that are planned but not run yet are easy to forget.
+- Results get separated from the program that produced them
 - **Goal:** by looking at the graph, the researcher can see which experiments an experiment
   came from, and decide to keep going in the same direction or switch to a new one.
 
 ## 2. What we learned in the interview
 | # | Finding | What it means for the design |
 |---|---|---|
-| F1 | The domain is AI. Experiments mostly change hyperparameters and look at the outcome. | Parameters and results are mostly numbers. Demo data = ML training runs. |
-| F2 | There can be many projects. Each project is one tree map. | UC-01 Manage Projects. One project = one folder = one graph. |
-| F3 | An experiment stores: title, which parameters change, which equation it uses, expected outcome, result. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. |
-| F4 | Two earlier experiments can be mixed into a next-layer experiment. | A node can have several parents, so the graph is a DAG, not a tree. |
-| F5 | The user must see the lineage to decide the next direction. | UC-05 Explore Lineage (parameter diff and best path are optional extras). |
-
+| F1 | The domain is AI. Experiments mostly change hyperparameters and look at the outcome. The researcher names the parameters (for example alpha, beta, gamma). | `parameters` is a dictionary; the researcher chooses the names. Demo data = ML training runs. |
+| F2 | One project is one program or algorithm. There can be many projects. Each project is one tree map, projects never mix.| UC-01 Manage Projects. One project = one folder = one graph. |
+| F3 | An experiment stores: title, date and time, the experimenter's name, input parameters, output results, metrics and notes. | Fields `title`, `parameters`, `equation`, `expected_outcome`, `results`. `author`, `created_at`, `notes`. |
+| F4 |An experiment can come from two or more earlier experiments; the researcher decides. It inherits their parameters, and these may clash. | A node can have several parents, so the graph is a DAG, not a tree. UC-03 Merge: every clash must be settled. |
+| F5 | The researcher wants to keep records, see which experiment came after which, and see it as a picture. | Mermaid graph. UC-05 Explore Lineage. |
+| F6 | Only one project is open at a time. Opening another project replaces it. | `NotebookService` holds exactly one open project. |
+| F7 | A project is mostly one big tree, but it can also have extra trees or single nodes without parents. | Team decision AS-3: one baseline per project; extra trees go in separate projects. |
+| F8 | Store the name of the code file, not the code itself, so each result stays attached to its program. | Field `code_file` (name only). Storing code is out of scope. |
+| F9 | One user only . | No login, no roles, no editing by several people. |
 ## 3. Scope
 **In scope:** create/open/switch projects, record and branch experiments, merge experiments,
-run and record results, explore lineage, search and filter, save as `.md` files, NiceGUI interface.
+run and record results, explore lineage, search and filter, save as `.md` files, NiceGUI interface with a mermaid graph. 
 
-**Out of scope:** running the ML code itself, several users editing at once, login,
-file attachments, cloud storage.
+**Out of scope:** running the ML code itself (F8), several users editing at once, login and roles (F9), link between projects (F2), file attachments, cloud storage.
 
-## 4. Assumptions
+## 4. Assumptions and team decisions: 
 The interview was short, so the team decided these points itself.
 
 | ID | Assumption | Why |
@@ -34,21 +41,43 @@ The interview was short, so the team decided these points itself.
 | AS-1 | Status names are PLANNED, IN_PROGRESS, COMPLETED, ABANDONED. | Main handout text; we need at least 4 states. |
 | AS-2 | ABANDONED is final. To try again, branch a new node. | History stays honest; fits "change direction". |
 | AS-3 | A project is empty until its first baseline. Every later experiment descends from that single baseline. | Independent baselines belong in separate projects. A merge can still have several parents in the same DAG. |
-| AS-4 | When merging, the user picks one value for each conflicting parameter. | Clear and testable rule. |
-| AS-5 | Broken files and links to missing parents are skipped and reported. A loop stops the opening. | Hand-edited files must not crash the app. A loop breaks the DAG. |
+| AS-4 | When merging, the researcher picks one parent's value for each clashing parameter. A parameter with the same value in every parent, or given by only one parent, is inherited without asking. | Clear and testable rule. | F4 says values may clash but not how to settle them. Clear and testable. Part C decision. |
+| AS-5 | Broken files and links to missing parents are skipped and reported. A broken file still reserves its node id (reserved_ids). A loop stops the opening. | Hand-edited files must not crash the app. A new node must never overwrite a file that can still be repaired. A loop breaks the DAG. |
 | AS-6 | `project.yaml` holds project info only. Links come from `parent_ids` in node files. | One source of truth for links. |
-| AS-7 | Extra optional fields: `author` and `code_file`. | Shows who ran it and which script, so it can be repeated. |
-| AS-8 | Search by status, parameter range, result threshold, and keyword in notes. | List from the handout. |
+| AS-7 | `author`, `code_file`, `equation` and `expected_outcome` may be empty.| F3 and F8 ask for them, but a planned experiment may not have a script or an expected result yet. |
+| AS-8 | Search by status, parameter range, metric threshold and keyword in notes. Filters combine with AND, range limits are included, and the keyword ignores upper and lower case. | List from the handout. Part D decision. |
 | AS-9 | Node ids look like `E001`, `E002`, ... and are unique inside a project. | Short, readable file names. |
-| AS-10 | Every change is saved right away. There is no separate "Save all" step. | Switching projects can never lose work. |
+| AS-10 | Every change is saved right away. There is no separate "Save all" step. | Switching projects (F6) can never lose work. Part A decision D4 |
+| AS-11 | `results` holds numbers only (metric name -> value). Outputs that are not numbers go in the notes. | F3 name both "output result" and "metric". Number makes searches like "accuracy >= 0.9" possible.|
+| AS-12 | Only COMPLETED experiments can be parents in a merge. The merged node starts as PLANNED. | A merge builds on finished results. Part C decision.|
+| AS-13 | The main formula of an experiment can go in the optional `equation` field (LaTeX). Other formulas go in the notes. | F3: formulas are written in LaTeX. |
 
 ## 5. Domain rules (invariants)
-1. COMPLETED needs at least one metric in `results`.
-2. COMPLETED and ABANDONED are final.
-3. Parameters of a COMPLETED node cannot change. Use `branch_child()` instead.
-4. No loops (`CycleDetectedError`). Links only inside the open project (`NodeNotFoundError`).
-5. Merge conflicts must be resolved before the merged node is created.
+1. Lifecycle: PLANNED -> IN_PROGRESS -> COMPLETED, and PLANNED or IN_PROGRESS -> ABANDONED. COMPLETED and ABANDONED are final.
+2. A node becomes COMPLETED only if `results` has at least one metric. Completing sets `executed_at`; after that it never changes.
+3. Parameters of a COMPLETED or ABANDONED node cannot change. Use `branch_child()` instead to create a new PLANNED child.
+4. No loops: adding a link that makes a loop raises (`CycleDetectedError`)
+5. A link connects only nodes of the open project. An unknown node id raises `NodeNotFoundError`.
+6. A merge needs at least two different parents, all COMPLETED. Every clashing parameter gets one chosen value before the new node is created.
+7. A project has at most one root (one baseline). Opening a project with more than one root is refused.
 
 ## 6. Saving rules
 See `docs/FILE_FORMAT.md`. One folder per project, one `.md` file per experiment,
-YAML frontmatter plus Markdown notes, safe writes, fixed key order, `schema_version`.
+- One project = one folder with `project.yaml` and a `nodes`/ folder.
+- One experiment = one file `nodes/<node_id>.md`: YAML frontmatter for the fields, then Markdown notes.
+- YAML is read and written with PyYAML, never with regular expressions.
+- Only `parent_ids` is saved. `child_ids` is rebuilt every time the project opens.
+- Safe write: write `<node_id>.md.tmp` first, then replace the old file in one step.
+- Every file has `schema_version: 1`, and keys are always written in the same order.
+- A broken file is skipped and reported, and its id stays reserved (AS-5).
+
+## 7. Open questions
+
+The stakeholder has not answered these yet. We use the answer on the right until they do.
+
+| Question | Our answer for now |
+|---|---|
+| Is there a limit on the number of parents in a merge? | No limit; at least two (rule 6). |
+| How are "output results" different from "metrics"? | AS-11. |
+| Can a merge use parents that are not finished? | No (AS-12). |
+| Should the experimenter's name be filled in automatically for each project? | No; the field is optional (AS-7). |
