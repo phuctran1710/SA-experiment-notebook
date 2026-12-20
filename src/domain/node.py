@@ -1,10 +1,13 @@
 """ExperimentNode and NodeStatus (design/04_class_diagram.puml)."""
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
+
+from .errors import ParametersLockedError
 
 
 class NodeStatus(Enum):
@@ -34,12 +37,21 @@ class ExperimentNode:
     # Part B
     def branch_child(self, node_id: str, title: str, overrides: dict[str, Any], author: str, code_file: str, equation: str, expected_outcome: str, notes: str) -> ExperimentNode:
         """UC-02: Branch one experiment into a new PLANNED child."""
-        raise NotImplementedError
+        child_parameters = copy.deepcopy(self.parameters)
+        child_parameters.update(copy.deepcopy(overrides))
+        return ExperimentNode(
+            node_id=node_id, title=title, status=NodeStatus.PLANNED, created_at=datetime.now(),
+            executed_at=None, author=author, code_file=code_file, equation=equation,
+            expected_outcome=expected_outcome, parent_ids=[self.node_id], child_ids=[],
+            parameters=child_parameters, results={}, notes=notes,
+        )
 
     # Part B
     def update_parameters(self, parameters: dict[str, Any]) -> None:
         """UC-02: Replace the parameters of an experiment that is not final."""
-        raise NotImplementedError
+        if self.status in (NodeStatus.COMPLETED, NodeStatus.ABANDONED):
+            raise ParametersLockedError(f"{self.node_id} is {self.status.value}; branch a new experiment instead")
+        self.parameters = copy.deepcopy(parameters)
 
     # Part D
     def start(self) -> None:
