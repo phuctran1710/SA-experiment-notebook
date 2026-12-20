@@ -178,3 +178,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Accepted by Phuc: the one-baseline rule is in `record_experiment` (as SD-02 shows), not in `add_node`; branching is allowed from a node in any status; editing parameters replaces the whole set.
 - Human check: Phuc and Claude compared classes and methods with file 04 by script (all match; private helpers `_check_title`, `_save_and_publish` added).
 - Verification: `pytest -q` gives 26 passed. Mutation check: removing the parameter lock in `update_parameters` makes TC-B03 and TC-B10 fail; restored, all pass.
+
+### 2026-12-20 - Phuc - Panel A and Stage 3 task sheet (Claude, Anthropic app)
+- AI wrote `src/ui/state.py` (`UiState`, from `docs/UI_LAYOUT.md`), `src/ui/panel_a.py` (UC-01: create, open, load report) and `docs/STAGE3_TASKS.md`.
+- Decision: Phuc. The skipped-files and removed-links lines stay visible after a failed open, because the old project stays open. Opening a project calls `state.select(None)` and `state.refresh()`.
+- Verification: a throwaway NiceGUI user test (not kept in the repo): open a sample project, failed open keeps the old report, create a project. All passed.
