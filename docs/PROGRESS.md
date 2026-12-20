@@ -13,7 +13,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 - [x] Anh - split PR #13: design and docs to `main`, code stays on `part-c`
 - [x] Trang - `design/parts/part_d.md` (UC-04, UC-06, CRC, SD, TC-D01 to D13, state diagram)
 - [ ] Trang - answer the review points on `part_d.md`, then update the file
-- [ ] An - `design/parts/part_e.md` (move UC-05 and CRC; add the sequence diagram and test rows TC-E)
+- [x] An - `design/parts/part_e.md` (move UC-05 and CRC; add the sequence diagram and test rows TC-E)
 - [ ] Duy - finish `design/01_problem_brief.md`
 
 ## Stage 1b - Merge and freeze (Duy)
@@ -32,7 +32,7 @@ Done when all five `design/parts/part_x.md` files are on `main`.
 - [ ] Duy - connect all modules in `NotebookService`, run all tests, tag `m3-domain-verified`
 
 ## Stage 3 - UI and demo
-- [ ] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
+- [x] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
 - [ ] Phuc - panel A (projects)
 - [ ] Hoang - panel B (form, branch)
 - [ ] Anh - panel C (merge)

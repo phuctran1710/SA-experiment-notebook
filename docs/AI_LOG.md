@@ -115,6 +115,16 @@ This log shows we understand what the AI did. It is also the raw material for th
 - How I checked it: Fast-forwarded the reviewed preview commits, verified the workbook copy, and reran pytest against the publication checkout.
 - Milestone handoff: The published branch is a functional preview for review. The official OpenCode Plan result and course tags are separate checkpoints.
 
+### 2026-12-20 - An (Part E) - Claude Code (Claude Opus 5.5) - Chat
+- Goal: Stage 1 review of `design/parts/part_e.md` (drafted by Anh in PR #13), then Stage 3 docs `docs/UI_LAYOUT.md` and `docs/DEMO_SCRIPT.md`. No code.
+- Prompt (short): "Do An's part from the team plan; read the updated AGENTS.md first."
+- Files changed: design/parts/part_e.md, docs/UI_LAYOUT.md, docs/DEMO_SCRIPT.md, docs/PROGRESS.md, docs/AI_LOG.md.
+- part_e.md changes: copied UC-05 and the Part E CRC rows into the file (roadmap: "move UC-05 and CRC"); added E2 `NoOpenProjectError` to UC-05, SD-05 and the methods table, with TC-E07; reworded TC-E01/E02 because `Lineage` holds flat lists, not distance levels; A7 uses a *Clear selection* button; "root" wording changed to "baseline" (one root per project).
+- How I checked it: names compared with `design/04_class_diagram.puml` and TEAM_ROADMAP section 5; replayed every demo step against the preview code on branch `part-c` with a copy of the sample projects (IDs E005/E006, errors and lineage lists match the script); `pytest -q` on part-c: 63 passed.
+- Problems found: `get_lineage` without an open project raises `NoOpenProjectError` but the design did not say so (now E2 / TC-E07). TC-E07 still needs a test `test_tc_e07_*` when code is built after M2.
+- Design change needed: no (before M2). Shared file `design/02_use_cases.md` UC-05 is refreshed by Duy from this part file.
+- Human check: An reviewed and approved the four decisions: E2 `NoOpenProjectError` + TC-E07, three-column layout with the graph in the middle, *Clear selection* button (UC-05 A7), demo presenters and the 15-minute plan.
+- Earlier session (not logged before): the same tool built a JavaScript click-through prototype, demo videos and slides outside the repo, for rehearsal only. Nothing of it is in the repo.
 ### 2026-12-20 - Anh (Part C) - Codex - PR #13 scope correction
 - Goal: Restore a design-only `main` before M2 after PR #13 brought the functional preview into `main` at `a820efe`.
 - Decision: Team. Each non-empty project has one root, and only `COMPLETED` nodes can be merge parents. `project.yaml` requires `schema_version` and `name`, with extra fields accepted without validation. Executable code stays on `part-c` through the design stage.
