@@ -123,4 +123,5 @@ This log shows we understand what the AI did. It is also the raw material for th
 - How I checked it: names compared with `design/04_class_diagram.puml` and TEAM_ROADMAP section 5; replayed every demo step against the preview code on branch `part-c` with a copy of the sample projects (IDs E005/E006, errors and lineage lists match the script); `pytest -q` on part-c: 63 passed.
 - Problems found: `get_lineage` without an open project raises `NoOpenProjectError` but the design did not say so (now E2 / TC-E07). TC-E07 still needs a test `test_tc_e07_*` when code is built after M2.
 - Design change needed: no (before M2). Shared file `design/02_use_cases.md` UC-05 is refreshed by Duy from this part file.
+- Human check: An reviewed and approved the four decisions: E2 `NoOpenProjectError` + TC-E07, three-column layout with the graph in the middle, *Clear selection* button (UC-05 A7), demo presenters and the 15-minute plan.
 - Earlier session (not logged before): the same tool built a JavaScript click-through prototype, demo videos and slides outside the repo, for rehearsal only. Nothing of it is in the repo.
