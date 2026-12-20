@@ -8,6 +8,8 @@
 | Panel E (PR #52) wrote `class E002 st_completed,sel`. In Mermaid the comma separates node ids, so selected and dimmed nodes lost their colors. `pytest` cannot see this. | An's review session, clicking through the panel in a headless browser. | One class per node (`st_<status>_sel`, `st_<status>_dim`), checked again in the browser. Logged in `docs/AI_LOG.md` ("An (panel E) - Build"). |
 | Panel E status badges were all the default blue, and the graph was too small to read. | The same browser check. | Badge color set from the status, graph at full column width. |
 
+**Decisions (An).** I chose the lineage order (nearest level first, each node once, stored order inside a level), the open-project error E2 with TC-E07, and that panel E reports a stale selection instead of clearing it (`docs/AI_LOG.md`, "Decisions on the open points").
+
 **Verification.**
 - **Tests:** TC-E01 to TC-E07 are in `tests/test_part_e.py`, and all 7 pass. The full suite gives 113 passed, which includes all 60 `test_tc_` rows of parts A to E.
 - **Mutation checks:**

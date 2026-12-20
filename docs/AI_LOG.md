@@ -279,3 +279,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Limits: The computer-use skill requires node_repl, which was unavailable. Automatic approval review rejected both a remote-debug Chrome launch and ordinary Start-Process of the localhost URL with the reason "blocked by policy". Browser interaction and visual rehearsal remain pending. The actual app process was left running for the user.
 - Verification: tools/check_ui.py and tools/check_uml.py passed. Full pytest result is recorded in the PR.
 - Reflection: Drafted 176 words in English to match Phuc's template, crediting the AI, the user's Part D decisions, mutation evidence, team review corrections and the remaining visual check. Trang should verify the first-person draft before submitting it.
+
+### 2026-12-20 - An (Part E) - Decisions on the open points
+- The AI (Claude Code) listed the choices it had left open in Part E and panel E; An reviewed and chose.
+- Decision: An. Inside one level of `ancestors` / `descendants` the order follows `parent_ids` / rebuilt `child_ids`; tests check the order between levels only (nearest first). No code change.
+- Decision: An. If panel E's `selected_id` no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A resets it after opening a project). No code change.
+- An reported to Phuc the design gap found in the prototype: with one root per project, a node whose only parent file is missing becomes a second root, so the whole project is refused (conflict with UC-01 E5).
