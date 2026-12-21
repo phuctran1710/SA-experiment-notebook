@@ -3,14 +3,11 @@
 **Branch:** `part-c` · **Integration base:** `main` at `6fbc66e` ·
 **Demo on the README:** 22 December 2026.
 **Snapshot:** 20 December 2026, before the team design review.
-**Integration review:** [PR #13](https://github.com/phuctran1710/SA-experiment-notebook/pull/13), merged at `a820efe`.
 
-PR #13 contained both the integration design and the functional preview.
-The scope correction keeps the design, documentation, and sample projects on
-`main`, with the executable preview on `part-c`. The team's M1 checkpoint
-and M2–M4 tags are recorded when their acceptance criteria are met.
+Use the [README run instructions](../README.md#run-the-integrated-notebook) and
+the [demo script](DEMO_SCRIPT.md) for the integrated app.
 
-## Functional preview on part-c
+## Historical functional preview checks
 
 The website preview now implements UC-01 through UC-06, with a single baseline
 per project, a top-down DAG, and parent-based parameter options.
@@ -20,7 +17,7 @@ temporary guard mutations failed as expected and passed after restoration.
 The [manual checklist](CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx)
 contains the 58 Test Cases and three UI checks.
 
-These results were recorded against the functional preview on `part-c`. The scoreboard
+These results were recorded during preview testing. The scoreboard
 below records the original design-review baseline; official milestone evidence
 is collected at the relevant course checkpoint.
 

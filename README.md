@@ -23,18 +23,16 @@ plain Markdown file you can open in any editor.
 | `tests/` | pytest tests (Phase 3) |
 | `sample_projects/` | Example project used in the demo |
 
-## Run (from Phase 3)
-
-For the reviewable website on `part-c`, follow [the preview run guide](https://github.com/phuctran1710/SA-experiment-notebook/blob/part-c/PREVIEW.md)
-and use the [manual checklist](docs/CHECKLIST_TEST_THU_CONG_EXPERIMENT_NOTEBOOK.xlsx).
+## Run the integrated notebook
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-pytest -q
-python src/ui/app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m src.ui.app
 ```
+
+Open [Experiment Notebook](http://localhost:8080/) and follow the [demo script](docs/DEMO_SCRIPT.md).
 
 ## Milestones
 | Tag | Meaning |
