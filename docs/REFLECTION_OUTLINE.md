@@ -46,10 +46,6 @@ Command: `git diff m2-design-freeze m3-domain-verified -- design/`
 - State clearly: no class, method, state or test was changed silently.
 
 ## 5. What the AI got wrong and how we caught it (about 200 words)
-- Preview code reached `main` before the freeze:
-  - PR #13 (`a820efe`) merged Codex preview code (`e8cb0ab`, `38e4d92`).
-  - PR #14 (`2eca433`) removed it from `main`.
-  - Lesson: check "Files changed" before merging.
 - The single-root change edited other members' files without asking. The team then made it a team decision.
 - Wrong build model, three times, all caught before or at commit:
   - Core: the first OpenCode session ran on GPT; stopped before writing code.

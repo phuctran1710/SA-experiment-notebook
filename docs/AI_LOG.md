@@ -280,6 +280,41 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Verification: tools/check_ui.py and tools/check_uml.py passed. Full pytest result is recorded in the PR.
 - Reflection: Drafted 176 words in English to match Phuc's template, crediting the AI, the user's Part D decisions, mutation evidence, team review corrections and the remaining visual check. Trang should verify the first-person draft before submitting it.
 
+### 2026-12-20 - Anh (Part C) - Final rehearsal and reflection (Codex, GPT-6)
+- Set up the integrated app from `main` on `localhost:8080` with the checked-in requirements. Opened a writable sample copy and rehearsed the setup and merge preview in Chrome.
+- Checked the entire UC-03 path twice with NiceGUI user simulation on the integrated app and fresh temporary copies. A missing `epochs` selection produced `UnresolvedMergeConflictError` and preserved the `lr` selection. Retrying saved E006 as `PLANNED` with both parents and the chosen values. A planned parent was refused, and a successful project switch cleared the preview.
+- Verification: 113 repository tests passed, as did `tools/check_ui.py` and `tools/check_uml.py`. Added `docs/reflection/anh.md` using the team's template and the recorded decisions and mutation evidence.
+
+### 2026-12-20 - Anh (Part C) - Reflection evidence review (Codex, GPT-6)
+- Checked PR #36 against the existing Part C log entries. Updated the reflection and report outline to match Anh's requested scope. The reflection describes the early Part B integration limitation, the switch to the shared methods, mutation results, and rehearsal evidence.
+- The contribution covers Anh's decisions and Part C evidence for Duy's combined reflection. This revision changes documentation only.
+
+### 2026-12-20 - Anh (Part C) - Reflection integration example (Codex, GPT-6)
+- Added the Part C integration conflict as the reflection's concrete AI mistake. An isolated `git apply --3way` against Part B at `9603e6c` conflicted in `graph.py` imports. Codex identified the overlap, separated the imports, and the trial application then succeeded. After Part B landed on `main`, the final PR #36 used the shared implementations and passed 49 tests.
+- Checked the separate sample-data evidence at `38e4d92` and in the PR #14 sample verification. The team decision about one baseline changed the earlier multi-root design. The reflection records this as an agreed data update.
+
+### 2026-12-20 - Duy - Claude (chat), Claude Opus 5.5 - Demo run and fixes
+- Goal: run `docs/DEMO_SCRIPT.md` on the real app (fresh `demo/` copy, twice), then fix what failed.
+- Decision: Duy, with the team's agreement: fix every problem found; the graph drawing (bug 3) is explained in the script, not changed.
+- Problems found in the first run and the fix:
+  1. Panel D (Trang): after the invalid search (min > max), every later redraw showed `InvalidSearchCriteriaError` again (for example when An clicked a node). Fix: the error toast appears only when *Search* is clicked; a redraw only shows the red line.
+  2. Script step 4 (An): the merge panel starts from the selected node, so after step 3 it already held E001 and the merge would get three parents. Fix: step 4 now clicks E002 first, then adds E003; the ineligible case clicks E005, then adds E002.
+  3. Graph (An): Mermaid draws the E003 -> E004 link behind the E002 box. No code change; the script has the explanation (E003 has one parent, E001; the lineage list shows it).
+  4. Panel D (Trang): *Record metric* showed the same text as *Start* ("E005 saved as IN_PROGRESS"), so no new message appeared. Fix: "accuracy = 0.88 recorded on E005".
+  5. `src/ui/state.py` and `src/ui/panel_a.py` had the `report` line twice after two PRs added it. Removed one each.
+  6. Script step 0 now gives the start command: `python -m src.ui.app`, http://localhost:8080.
+  7. `demo/` added to `.gitignore`, so a rehearsal copy is never committed.
+- Also added `docs/INTERVIEW.md` (interview evidence). The transcript was made with Whisper large-v3-turbo (second reading: Whisper small); Duy checks it and fills in the two `[Duy: ...]` lines.
+- How we checked it: three more runs of the whole script on fresh copies, 0 problems; the invalid search followed by node clicks and a project switch shows no extra error; `pytest -q` 113 passed; `tools/check_ui.py` and `tools/check_uml.py` OK; every TC row has a test.
+- Note: AGENTS.md section 8 names Claude Sonnet 5.5; this session used Claude Opus 5.5 under the own-agent rule in `docs/STAGE2_TASKS.md`. No file in `design/` or `src/domain/` was changed.
+
+### 2026-12-21 - Duy - Claude (chat), Claude Opus 5.5 - Reflection
+- Goal: Duy's paragraph `docs/reflection/duy.md` and the combined two-page `docs/REFLECTION.md`.
+- Sources: `docs/REFLECTION_OUTLINE.md`; the paragraphs of Phuc, Trang, Anh and An (PR #58); `docs/AI_LOG.md`; the Git history (tags, PR numbers, times); the demo run and the mutation checks of 20/12.
+- The PR #13 preview merge stays in section 5, because the Git history shows it.
+- How we checked it: every PR number, commit and time against `git log`; quotes against `docs/INTERVIEW.md`; two A4 pages at 11 pt with 2 cm margins.
+- To do: Duy reads `duy.md` (first person) and changes anything that does not match what he did. Hoang's paragraph is still missing.
+
 ### 2026-12-20 - An (Part E) - Decisions on the open points
 - The AI (Claude Code) listed the choices it had left open in Part E and panel E; An reviewed and chose.
 - Decision: An. Inside one level of `ancestors` / `descendants` the order follows `parent_ids` / rebuilt `child_ids`; tests check the order between levels only (nearest first). No code change.
