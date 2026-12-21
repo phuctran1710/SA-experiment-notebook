@@ -314,3 +314,9 @@ This log shows we understand what the AI did. It is also the raw material for th
 - The PR #13 preview merge stays in section 5, because the Git history shows it.
 - How we checked it: every PR number, commit and time against `git log`; quotes against `docs/INTERVIEW.md`; two A4 pages at 11 pt with 2 cm margins.
 - To do: Duy reads `duy.md` (first person) and changes anything that does not match what he did. Hoang's paragraph is still missing.
+
+### 2026-12-20 - An (Part E) - Decisions on the open points
+- The AI (Claude Code) listed the choices it had left open in Part E and panel E; An reviewed and chose.
+- Decision: An. Inside one level of `ancestors` / `descendants` the order follows `parent_ids` / rebuilt `child_ids`; tests check the order between levels only (nearest first). No code change.
+- Decision: An. If panel E's `selected_id` no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A resets it after opening a project). No code change.
+- An reported to Phuc the design gap found in the prototype: with one root per project, a node whose only parent file is missing becomes a second root, so the whole project is refused (conflict with UC-01 E5).
