@@ -320,7 +320,3 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Decision: An. Inside one level of `ancestors` / `descendants` the order follows `parent_ids` / rebuilt `child_ids`; tests check the order between levels only (nearest first). No code change.
 - Decision: An. If panel E's `selected_id` no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A resets it after opening a project). No code change.
 - An reported to Phuc the design gap found in the prototype: with one root per project, a node whose only parent file is missing becomes a second root, so the whole project is refused (conflict with UC-01 E5).
-
-### 2026-12-21 - Anh (Part C) - Branch and documentation update (Codex, GPT-6)
-- Verified that the integrated app and Part C deliverables are present on the current team baseline. Updated the README and tracker to point to the integrated app, and aligned the Part C row in the combined reflection with the documented integration test evidence.
-- Verification: Ran the repository pytest suite on the baseline with the documentation changes.
