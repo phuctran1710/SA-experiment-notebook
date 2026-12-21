@@ -36,6 +36,7 @@ prefix. Since m3 `design/` has not changed; `tools/check_uml.py` confirms that c
 ## 5. What the AI got wrong and how we caught it
 | AI mistake | Found by | What we did |
 |---|---|---|
+| PR #13 merged Codex preview code into `main` before the freeze, with a one-root change to others' files. | Duy's review | PR #14 removed the code 19 minutes later; `git log -- src` still shows it. |
 | The first Part C patch changed the same `graph.py` imports as Part B, causing a conflict during trial integration. | Codex, applying the patch to a temporary Part B checkout | Separated the imports, then reused the shared methods and passed 49 tests after Part B merged (PR #36 and `docs/reflection/anh.md`). |
 | The Plan audit first ran on another project folder (Papertrail). | Phuc ("Kanban" in the result) | Ran it again on this repo. |
 | Wrong build model (core on GPT, Part E on Claude Opus 5.5). | The session; An | Core stopped; Part E rebuilt on Sonnet 5.5. Parts C, D (GPT) and `app.py` (Opus) are logged deviations. |

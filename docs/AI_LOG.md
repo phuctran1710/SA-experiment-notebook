@@ -320,3 +320,8 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Decision: An. Inside one level of `ancestors` / `descendants` the order follows `parent_ids` / rebuilt `child_ids`; tests check the order between levels only (nearest first). No code change.
 - Decision: An. If panel E's `selected_id` no longer exists, the panel shows the `NodeNotFoundError` notify and draws without highlight; it does not reset the selection itself (panel A resets it after opening a project). No code change.
 - An reported to Phuc the design gap found in the prototype: with one root per project, a node whose only parent file is missing becomes a second root, so the whole project is refused (conflict with UC-01 E5).
+
+### 2026-12-21 - Duy - Claude (chat), Claude Opus 5.5 - Final checks before m4
+- PR #62 was merged with all three of its files, so its change to `docs/REFLECTION.md` replaced the PR #13 row in section 5.
+- Decision: Duy (21/12): PR #62 should only update the README and the tracker. This change puts the PR #13 row back and keeps Anh's new row about the `graph.py` imports.
+- How we checked it: `pytest -q` 113 passed; `tools/check_ui.py` and `tools/check_uml.py` OK; 60/60 TC rows have a test; six reflection paragraphs in `docs/reflection/`; `docs/REFLECTION.md` is still two A4 pages at 11 pt.
