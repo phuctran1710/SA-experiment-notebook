@@ -29,9 +29,12 @@ blocks the project (known limit); UC-02 E3 never defined an invalid parameter va
 file 05 draws two guards, and the parameter lock is only a note.
 
 ## 4. How the UML changed after the freeze
-`git diff m2-design-freeze m3-domain-verified -- design/` shows one change: PR #29 (`91ed40d`), wording in `01_problem_brief.md`
-only (sources of F3, reason for AS-3, a table cell). It is logged in `docs/AI_LOG.md`, but its commit message lacked the `design:`
-prefix. Since m3 `design/` has not changed; `tools/check_uml.py` confirms that code and file 04 match.
+`git diff m2-design-freeze m3-domain-verified -- design/` shows one change, PR #29 (`91ed40d`): four lines of `01_problem_brief.md`.
+No other design file (02 to 07) changed. It is a deliberate refinement of the brief after the audit, not a patch to match code:
+it was merged at 18:53, before the first code commit (`ee9dbb2`, 19:01). It says "two or more experiments" to match F4 and UC-03,
+names the sources of F3 (LaTeX notes; the expected outcome asked in class), gives the reason for AS-3 (F2), and fixes a broken
+AS-4 table cell. It is logged in `docs/AI_LOG.md`, but its commit message lacked the `design:` prefix. Since m3, `design/` has
+not changed, and `tools/check_uml.py` confirms that code and file 04 match.
 
 ## 5. What the AI got wrong and how we caught it
 | AI mistake | Found by | What we did |
