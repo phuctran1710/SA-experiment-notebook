@@ -1,0 +1,7 @@
+# Reflection paragraph - Duy (team lead: interview, problem brief, integration, final checks)
+
+**What the AI did and what I decided.** I split the work into five parts by use case and UI panel, ran the stakeholder interview with the instructor and finalised `01_problem_brief.md`. Claude (chat, Claude Opus 5.5, not the Sonnet 5.5 build model of AGENTS.md section 8; logged) transcribed the 6 min 31 s recording, checked the repo against the interview, reworded the brief from my notes, wrote `src/ui/app.py` from `docs/UI_LAYOUT.md`, and ran the demo script and the final checklist in a browser. I decided one baseline per project, although the interview allows extra trees (F7, AS-3), and that COMPLETED and ABANDONED nodes lock their parameters (rule 3).
+
+**What went wrong and how we caught it.** Codex preview code from PR #13 reached `main` before the freeze. PR #14 removed it 19 minutes later, but the Git history keeps it. Running the whole demo script on fresh copies found a Part D search error that came back on every redraw, and a step 4 merge that would have taken three parents; both were fixed in PR #59. Opening a copy of the sample with a broken `E001.md` showed that one bad file refuses the whole project, which the Plan audit had missed.
+
+**What I learned.** Most problems sat between parts, not inside one part. The tags, `tools/check_uml.py`, the mutation checks and a full rehearsal on fresh copies gave us evidence that each part's own tests could not.

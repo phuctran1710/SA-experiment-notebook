@@ -307,3 +307,10 @@ This log shows we understand what the AI did. It is also the raw material for th
 - Also added `docs/INTERVIEW.md` (interview evidence). The transcript was made with Whisper large-v3-turbo (second reading: Whisper small); Duy checks it and fills in the two `[Duy: ...]` lines.
 - How we checked it: three more runs of the whole script on fresh copies, 0 problems; the invalid search followed by node clicks and a project switch shows no extra error; `pytest -q` 113 passed; `tools/check_ui.py` and `tools/check_uml.py` OK; every TC row has a test.
 - Note: AGENTS.md section 8 names Claude Sonnet 5.5; this session used Claude Opus 5.5 under the own-agent rule in `docs/STAGE2_TASKS.md`. No file in `design/` or `src/domain/` was changed.
+
+### 2026-12-21 - Duy - Claude (chat), Claude Opus 5.5 - Reflection
+- Goal: Duy's paragraph `docs/reflection/duy.md` and the combined two-page `docs/REFLECTION.md`.
+- Sources: `docs/REFLECTION_OUTLINE.md`; the paragraphs of Phuc, Trang, Anh and An (PR #58); `docs/AI_LOG.md`; the Git history (tags, PR numbers, times); the demo run and the mutation checks of 20/12.
+- The PR #13 preview merge stays in section 5, because the Git history shows it.
+- How we checked it: every PR number, commit and time against `git log`; quotes against `docs/INTERVIEW.md`; two A4 pages at 11 pt with 2 cm margins.
+- To do: Duy reads `duy.md` (first person) and changes anything that does not match what he did. Hoang's paragraph is still missing.
