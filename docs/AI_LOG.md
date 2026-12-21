@@ -325,3 +325,7 @@ This log shows we understand what the AI did. It is also the raw material for th
 - PR #62 was merged with all three of its files, so its change to `docs/REFLECTION.md` replaced the PR #13 row in section 5.
 - Decision: Duy (21/12): PR #62 should only update the README and the tracker. This change puts the PR #13 row back and keeps Anh's new row about the `graph.py` imports.
 - How we checked it: `pytest -q` 113 passed; `tools/check_ui.py` and `tools/check_uml.py` OK; 60/60 TC rows have a test; six reflection paragraphs in `docs/reflection/`; `docs/REFLECTION.md` is still two A4 pages at 11 pt.
+
+### 2026-12-21 - Duy - Claude (chat), Claude Opus 5.5 - Anti-vibe-coding check before m4
+- Ran `git diff m2-design-freeze m3-domain-verified -- design/`: one file, `01_problem_brief.md`, four lines (PR #29, `91ed40d`, merged 18:53, before the first code commit `ee9dbb2` at 19:01). No other design file changed; nothing changed in `design/` after m3.
+- Section 4 of `docs/REFLECTION.md` now explains why it is a deliberate refinement and not a patch to match code. Still two A4 pages at 11 pt.
