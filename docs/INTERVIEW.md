@@ -8,9 +8,9 @@ Owner: Duy. This file is the source for findings F1-F9 in `design/01_problem_bri
 | Stakeholder | The course instructor, acting as an AI researcher |
 | Date | 12 December 2026 |
 | Length | 6 min 31 s (one audio recording, `Project_B.m4a`) |
-| Interviewers | [Duy: names of the members who asked questions] |
+| Interviewers | Duy Anh|
 | Other input | Points the instructor gave to the whole class (marked *Class* below) |
-| Audio | [Duy: where the audio is kept, for example the team drive] |
+| Audio | Trang |
 
 The handout asks for a 20-minute interview. Ours took 6 min 31 s.
 Points that the interview did not settle are written down as team assumptions
