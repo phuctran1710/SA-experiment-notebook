@@ -40,8 +40,8 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 - [x] An - stubs `# Part E`, `tests/test_part_e.py` (lineage); mutation: remove the active-project check, TC-E04 or TC-E07 must fail
 
 **Step 3 - Duy**
-- [ ] Duy - after all PRs are merged: run all tests, send failures back to the owner, tag `m3-domain-verified`
-- [ ] Duy - prepare interview evidence (20 minutes needed) and the report outline while waiting
+- [x] Duy - after all PRs are merged: run all tests, send failures back to the owner, tag `m3-domain-verified` (tagged by Phuc)
+- [x] Duy - prepare interview evidence (20 minutes needed) and the report outline while waiting (team keeps the 6 min 31 s interview; outline in docs/REFLECTION_OUTLINE.md)
 
 ## Stage 3 - UI and demo
 - [x] An - `docs/UI_LAYOUT.md` (one page) and `docs/DEMO_SCRIPT.md`
@@ -52,5 +52,5 @@ Order: the core first (everyone waits), then all parts in parallel, then Duy run
 - [x] An - panel E (graph view)
 - [x] Duy - join the panels in `src/ui/app.py`
 - [ ] Everyone - demo rehearsal, including error cases
-- [ ] Everyone - one reflection paragraph
+- [x] Everyone - one reflection paragraph
 - [ ] Duy - merge the 2-page reflection and tag `m4-final-submission`
