@@ -7,7 +7,7 @@ Individual paragraphs are in `docs/reflection/`. Every claim names a commit, PR 
 - `M1: Problem brief, Use Cases, CRC` (`c8904b0`, 20/12 18:02); Plan-audit fixes (PR #24) and tag `m2-design-freeze` (`b89937c`, 18:35).
 - Core (PR #30) and the domain code of parts B to E (PR #34, #36, #37, #43); tag `m3-domain-verified` (`5acf779`, 19:44).
 - Panels A and B (PR #38, #40) before m3; panels C, D, E (PR #46, #53, #52) and `src/ui/app.py` (PR #47) after; demo fixes PR #59;
-  tag `m4-final-submission` on the commit that adds this report.
+  tag `m4-final-submission` on the final commit, which includes this report.
 
 ## 2. From interview to design
 One 6 min 31 s interview with the instructor acting as an AI researcher (12/12), plus points given in class (`docs/INTERVIEW.md`).
