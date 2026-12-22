@@ -1,6 +1,6 @@
 # Architectural reflection - Graph-Based Experimenters' Notebook (Project B)
 
-Team: Duy (lead), Phuc (Part A, Part B for Hoang), Hoang (Part B), Anh (Part C), Trang (Part D), An (Part E).
+Team: Duy (lead), Phuc (Part A, core), Hoang (Part B), Anh (Part C), Trang (Part D), An (Part E).
 Individual paragraphs are in `docs/reflection/`. Every claim names a commit, PR or file.
 
 ## 1. Process and checkpoints
