@@ -329,3 +329,11 @@ This log shows we understand what the AI did. It is also the raw material for th
 ### 2026-12-21 - Duy - Claude (chat), Claude Opus 5.5 - Anti-vibe-coding check before m4
 - Ran `git diff m2-design-freeze m3-domain-verified -- design/`: one file, `01_problem_brief.md`, four lines (PR #29, `91ed40d`, merged 18:53, before the first code commit `ee9dbb2` at 19:01). No other design file changed; nothing changed in `design/` after m3.
 - Section 4 of `docs/REFLECTION.md` now explains why it is a deliberate refinement and not a patch to match code. Still two A4 pages at 11 pt.
+
+### 2026-12-22 - Trang (Part D reflection evidence) - Codex (GPT-6.1 Sol) - Review
+- Goal: Revise Trang's contribution for the team's 900-1000-word report with evidence from PRs #18, #43 and #53 and explicit attribution for each AI mistake.
+- Files changed: docs/reflection/trang.md, docs/AI_LOG.md.
+- Evidence reviewed: design correction 5f13b02 (PR #18), domain build c37315c (PR #43), panel build e92a6b3 (PR #53), Phuc's UI correction 32a33b8, Duy's demo correction 9fdc9f2 (PR #59), the Part D test names and the existing AI log entries for design review, domain build, Phuc's panel review and Duy's demo fixes.
+- Changes: Kept the individual reflection within 150-200 words. Named the draft omissions, Trang's requested corrections, Phuc's discovery and fix of the no-project notifications and broken separator, and Duy's discovery and fix of repeated search errors and ambiguous metric feedback. Each issue states the mistake, detector and correction.
+- Accuracy: Described TC-D04's deliberate guard-removal failure as mutation evidence. Credited the later UI fixes to Phuc and Duy. Added no claim that Trang personally performed the browser checks documented by other members.
+- Verification: Checked the referenced commits and tests in local Git history. Full pytest and diff checks are run before committing this documentation update.
